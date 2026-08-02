@@ -1,11 +1,12 @@
 'use client';
 
 import { useMemo } from 'react';
+import Image from 'next/image';
 import { useBeeData } from '@/hooks/useBeeData';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { 
-  MapPin, Box, Users, Calendar, Droplet, Pill, AlertTriangle, CheckCircle, TrendingUp, TrendingDown 
+  MapPin, LayoutDashboard, AlertTriangle 
 } from 'lucide-react';
 import { 
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, PieChart, Pie, Cell 
@@ -43,12 +44,10 @@ export function DashboardSection() {
 
     // Предупреждения
     const warnings = [];
-    // Семьи без матки
     const coloniesWithoutQueen = colonies.filter(c => c.strength === 'без матки');
     if (coloniesWithoutQueen.length > 0) {
       warnings.push(`${coloniesWithoutQueen.length} семей без матки`);
     }
-    // Ульи без осмотра более 30 дней
     const hivesWithoutInspection = hives.filter(hive => {
       const lastInspection = inspections
         .filter(i => i.hiveId === hive.id)
@@ -60,7 +59,6 @@ export function DashboardSection() {
     if (hivesWithoutInspection.length > 0) {
       warnings.push(`${hivesWithoutInspection.length} ульев не осмотрены более 30 дней`);
     }
-    // Слабые семьи
     const weakColonies = colonies.filter(c => c.strength === 'слабая');
     if (weakColonies.length > 0) {
       warnings.push(`${weakColonies.length} слабых семей`);
@@ -108,6 +106,7 @@ export function DashboardSection() {
             </div>
           </CardContent>
         </Card>
+        
         <Card>
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
@@ -115,10 +114,20 @@ export function DashboardSection() {
                 <div className="text-sm text-gray-500">Ульи</div>
                 <div className="text-2xl font-bold">{stats.totalHives}</div>
               </div>
-              <Box className="h-8 w-8 text-gray-400" />
+              <Image
+                src="/hive.svg"
+                alt="Ульи"
+                width={32}
+                height={32}
+                className="h-8 w-8 opacity-60"
+                style={{
+                  filter: 'invert(40%) sepia(0%) saturate(0%) brightness(90%) contrast(90%)'
+                }}
+              />
             </div>
           </CardContent>
         </Card>
+        
         <Card>
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
@@ -126,10 +135,20 @@ export function DashboardSection() {
                 <div className="text-sm text-gray-500">Семьи</div>
                 <div className="text-2xl font-bold">{stats.totalColonies}</div>
               </div>
-              <Users className="h-8 w-8 text-gray-400" />
+              <Image
+                src="/bee.svg"
+                alt="Семьи"
+                width={32}
+                height={32}
+                className="h-8 w-8 opacity-60"
+                style={{
+                  filter: 'invert(40%) sepia(0%) saturate(0%) brightness(90%) contrast(90%)'
+                }}
+              />
             </div>
           </CardContent>
         </Card>
+        
         <Card>
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
@@ -138,10 +157,20 @@ export function DashboardSection() {
                 <div className="text-2xl font-bold">{stats.totalInspections}</div>
                 <div className="text-xs text-gray-400">за 30 дней: {stats.inspectionsLast30Days}</div>
               </div>
-              <Calendar className="h-8 w-8 text-gray-400" />
+              <Image
+                src="/inspection.svg"
+                alt="Осмотры"
+                width={32}
+                height={32}
+                className="h-8 w-8 opacity-60"
+                style={{
+                  filter: 'invert(40%) sepia(0%) saturate(0%) brightness(90%) contrast(90%)'
+                }}
+              />
             </div>
           </CardContent>
         </Card>
+        
         <Card>
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
@@ -149,10 +178,20 @@ export function DashboardSection() {
                 <div className="text-sm text-gray-500">Мёд (всего)</div>
                 <div className="text-2xl font-bold">{stats.totalHarvest.toFixed(1)} кг</div>
               </div>
-              <Droplet className="h-8 w-8 text-gray-400" />
+              <Image
+                src="/honey.svg"
+                alt="Медосбор"
+                width={32}
+                height={32}
+                className="h-8 w-8 opacity-60"
+                style={{
+                  filter: 'invert(40%) sepia(0%) saturate(0%) brightness(90%) contrast(90%)'
+                }}
+              />
             </div>
           </CardContent>
         </Card>
+        
         <Card>
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
@@ -160,7 +199,16 @@ export function DashboardSection() {
                 <div className="text-sm text-gray-500">Обработки</div>
                 <div className="text-2xl font-bold">{stats.totalTreatments}</div>
               </div>
-              <Pill className="h-8 w-8 text-gray-400" />
+              <Image
+                src="/tablet.svg"
+                alt="Обработки"
+                width={32}
+                height={32}
+                className="h-8 w-8 opacity-60"
+                style={{
+                  filter: 'invert(40%) sepia(0%) saturate(0%) brightness(90%) contrast(90%)'
+                }}
+              />
             </div>
           </CardContent>
         </Card>
