@@ -98,7 +98,7 @@ export function HarvestsSection() {
       <div className="flex justify-between items-center">
         <h2 className="text-2xl font-bold">Медосбор ({filtered.length})</h2>
         <Button onClick={() => setShowForm(true)}>
-          <Plus className="mr-2 h-4 w-4" /> Новая запись
+          Новая запись
         </Button>
       </div>
 
