@@ -6,7 +6,7 @@ import { Harvest, Hive } from '@/types';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
-import { Edit2, Trash2, Calendar, Home, Droplet, AlertCircle } from 'lucide-react';
+import { Edit2, Trash2, Calendar, Droplet, AlertCircle } from 'lucide-react';
 
 interface HarvestListProps {
   harvests: Harvest[];
@@ -22,6 +22,15 @@ const typeLabels: Record<string, string> = {
   'подсолнечниковый': 'Подсолнечниковый',
   'разнотравье': 'Разнотравье',
   'другой': 'Другой',
+};
+
+const typeColors: Record<string, string> = {
+  'цветочный': 'text-pink-600',
+  'липовый': 'text-amber-600',
+  'гречишный': 'text-amber-800',
+  'подсолнечниковый': 'text-yellow-600',
+  'разнотравье': 'text-green-600',
+  'другой': 'text-gray-500',
 };
 
 export function HarvestList({ harvests, hives, onEdit, onDelete }: HarvestListProps) {
@@ -77,7 +86,16 @@ export function HarvestList({ harvests, hives, onEdit, onDelete }: HarvestListPr
                     })}
                   </h3>
                   <div className="flex items-center gap-2 text-sm text-gray-500 mt-1">
-                    <Home className="h-3.5 w-3.5" />
+                    <Image
+                      src="/hive.svg"
+                      alt="Улей"
+                      width={14}
+                      height={14}
+                      className="h-3.5 w-3.5"
+                      style={{
+                        filter: 'invert(40%) sepia(0%) saturate(0%) brightness(90%) contrast(90%)'
+                      }}
+                    />
                     Улей: {getHiveNumber(harvest.hiveId)}
                   </div>
                 </div>
@@ -102,12 +120,12 @@ export function HarvestList({ harvests, hives, onEdit, onDelete }: HarvestListPr
               </div>
 
               <div className="mt-3 space-y-1.5">
-                <div className="flex flex-wrap items-center gap-3 text-sm text-gray-700">
+                <div className="flex flex-wrap items-center gap-3 text-sm">
                   <span className="inline-flex items-center gap-1">
                     <Droplet className="h-3.5 w-3.5 text-gray-500" />
                     {harvest.amount} кг
                   </span>
-                  <span className="inline-flex items-center gap-1">
+                  <span className={typeColors[harvest.type] || 'text-gray-500'}>
                     {typeLabels[harvest.type] || harvest.type}
                   </span>
                   {harvest.quality && (

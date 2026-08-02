@@ -15,17 +15,21 @@ export function InspectionsSection() {
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [editingInspection, setEditingInspection] = useState<Inspection | undefined>(undefined);
+  const [searchQuery, setSearchQuery] = useState('');
   const [hiveFilter, setHiveFilter] = useState('');
-  const [dateFrom, setDateFrom] = useState('');
-  const [dateTo, setDateTo] = useState('');
-  const [queenPresentFilter, setQueenPresentFilter] = useState('all');
+  const [behaviorFilter, setBehaviorFilter] = useState('');
   const { getBaseUrl } = useApi();
 
   const fetchData = async () => {
     try {
       setLoading(true);
       const [inspectionsRes, hivesRes] = await Promise.all([
-        fetch(`${getBaseUrl()}/inspections`),
+        fetch(`${getBaseUrl()}/inspections`, {
+          cache: 'no-store',
+          headers: {
+            'Cache-Control': 'no-cache',
+          },
+        }),
         fetch(`${getBaseUrl()}/hives`),
       ]);
       const inspectionsData = await inspectionsRes.json();
@@ -33,7 +37,7 @@ export function InspectionsSection() {
       setInspections(inspectionsData);
       setHives(hivesData);
     } catch (error) {
-      console.error(error);
+      console.error('Error fetching data:', error);
     } finally {
       setLoading(false);
     }
@@ -44,30 +48,66 @@ export function InspectionsSection() {
   }, []);
 
   const handleAdd = async (data: Omit<Inspection, 'id' | 'createdAt' | 'updatedAt'>) => {
-    await fetch(`${getBaseUrl()}/inspections`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(data),
-    });
-    setShowForm(false);
-    fetchData();
+    try {
+      const response = await fetch(`${getBaseUrl()}/inspections`, {
+        method: 'POST',
+        headers: { 
+          'Content-Type': 'application/json',
+          'Cache-Control': 'no-cache',
+        },
+        body: JSON.stringify(data),
+      });
+      if (!response.ok) {
+        throw new Error('Failed to add inspection');
+      }
+      setShowForm(false);
+      await fetchData();
+    } catch (error) {
+      console.error('Error adding inspection:', error);
+      alert('Ошибка при добавлении осмотра');
+    }
   };
 
   const handleUpdate = async (data: Omit<Inspection, 'id' | 'createdAt' | 'updatedAt'>) => {
     if (!editingInspection) return;
-    await fetch(`${getBaseUrl()}/inspections/${editingInspection.id}`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(data),
-    });
-    setEditingInspection(undefined);
-    setShowForm(false);
-    fetchData();
+    try {
+      const response = await fetch(`${getBaseUrl()}/inspections/${editingInspection.id}`, {
+        method: 'PUT',
+        headers: { 
+          'Content-Type': 'application/json',
+          'Cache-Control': 'no-cache',
+        },
+        body: JSON.stringify(data),
+      });
+      if (!response.ok) {
+        throw new Error('Failed to update inspection');
+      }
+      const updated = await response.json();
+      setInspections(prev => prev.map(insp => 
+        insp.id === editingInspection.id ? { ...insp, ...updated } : insp
+      ));
+      setEditingInspection(undefined);
+      setShowForm(false);
+      await fetchData();
+    } catch (error) {
+      console.error('Error updating inspection:', error);
+      alert('Ошибка при обновлении осмотра');
+    }
   };
 
   const handleDelete = async (id: number) => {
-    await fetch(`${getBaseUrl()}/inspections/${id}`, { method: 'DELETE' });
-    fetchData();
+    try {
+      const response = await fetch(`${getBaseUrl()}/inspections/${id}`, {
+        method: 'DELETE',
+      });
+      if (!response.ok) {
+        throw new Error('Failed to delete inspection');
+      }
+      await fetchData();
+    } catch (error) {
+      console.error('Error deleting inspection:', error);
+      alert('Ошибка при удалении осмотра');
+    }
   };
 
   const handleEdit = (inspection: Inspection) => {
@@ -81,15 +121,12 @@ export function InspectionsSection() {
   };
 
   const filtered = inspections.filter(inspection => {
+    const hive = hives.find(h => h.id === inspection.hiveId);
+    const matchSearch = (hive?.number || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (inspection.notes || '').toLowerCase().includes(searchQuery.toLowerCase());
     const matchHive = hiveFilter ? inspection.hiveId === parseInt(hiveFilter) : true;
-    const matchDateFrom = dateFrom ? new Date(inspection.date) >= new Date(dateFrom) : true;
-    const matchDateTo = dateTo ? new Date(inspection.date) <= new Date(dateTo) : true;
-    const matchQueen = queenPresentFilter === 'all' 
-      ? true 
-      : queenPresentFilter === 'yes' 
-        ? inspection.queenPresent === true 
-        : inspection.queenPresent === false || inspection.queenPresent === undefined;
-    return matchHive && matchDateFrom && matchDateTo && matchQueen;
+    const matchBehavior = behaviorFilter ? inspection.behavior === behaviorFilter : true;
+    return matchSearch && matchHive && matchBehavior;
   });
 
   if (loading) return <div className="text-center py-8">Загрузка...</div>;
@@ -113,14 +150,13 @@ export function InspectionsSection() {
       )}
 
       <InspectionFilters
+        hives={hives}
+        searchQuery={searchQuery}
+        onSearchChange={setSearchQuery}
         hiveFilter={hiveFilter}
         onHiveFilterChange={setHiveFilter}
-        dateFrom={dateFrom}
-        onDateFromChange={setDateFrom}
-        dateTo={dateTo}
-        onDateToChange={setDateTo}
-        queenPresentFilter={queenPresentFilter}
-        onQueenPresentFilterChange={setQueenPresentFilter}
+        behaviorFilter={behaviorFilter}
+        onBehaviorFilterChange={setBehaviorFilter}
       />
 
       <InspectionList

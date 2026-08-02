@@ -6,7 +6,7 @@ import { Colony, Hive } from '@/types';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
-import { Edit2, Trash2, Calendar, Home, Egg, AlertCircle } from 'lucide-react';
+import { Edit2, Trash2, Calendar, AlertCircle, CheckCircle, XCircle, Dna } from 'lucide-react';
 
 interface ColonyListProps {
   colonies: Colony[];
@@ -22,12 +22,27 @@ const strengthLabels: Record<string, string> = {
   'без матки': 'Без матки',
 };
 
+const strengthColors: Record<string, string> = {
+  'сильная': 'text-green-600',
+  'средняя': 'text-yellow-600',
+  'слабая': 'text-orange-600',
+  'без матки': 'text-red-600',
+};
+
 const breedLabels: Record<string, string> = {
   'карпатка': 'Карпатка',
   'среднерусская': 'Среднерусская',
   'итальянская': 'Итальянская',
   'бакфаст': 'Бакфаст',
   'другая': 'Другая',
+};
+
+const breedColors: Record<string, string> = {
+  'карпатка': 'text-purple-600',
+  'среднерусская': 'text-blue-600',
+  'итальянская': 'text-amber-600',
+  'бакфаст': 'text-cyan-600',
+  'другая': 'text-gray-500',
 };
 
 export function ColonyList({ colonies, hives, onEdit, onDelete }: ColonyListProps) {
@@ -79,7 +94,16 @@ export function ColonyList({ colonies, hives, onEdit, onDelete }: ColonyListProp
                     {getHiveNumber(colony.hiveId)}
                   </h3>
                   <div className="flex items-center gap-2 text-sm text-gray-500 mt-1">
-                    <Home className="h-3.5 w-3.5" />
+                    <Image
+                      src="/hive.svg"
+                      alt="Улей"
+                      width={14}
+                      height={14}
+                      className="h-3.5 w-3.5"
+                      style={{
+                        filter: 'invert(40%) sepia(0%) saturate(0%) brightness(90%) contrast(90%)'
+                      }}
+                    />
                     Улей: {getHiveNumber(colony.hiveId)}
                   </div>
                 </div>
@@ -104,30 +128,23 @@ export function ColonyList({ colonies, hives, onEdit, onDelete }: ColonyListProp
               </div>
 
               <div className="mt-3 space-y-1.5">
-                <div className="flex flex-wrap items-center gap-3 text-sm text-gray-700">
-                  <span className="inline-flex items-center gap-1">
-                    <Image
-                      src="/bee.svg"
-                      alt="Сила семьи"
-                      width={14}
-                      height={14}
-                      className="h-3.5 w-3.5"
-                      style={{
-                        filter: 'invert(40%) sepia(0%) saturate(0%) brightness(90%) contrast(90%)'
-                      }}
-                    />
+                <div className="flex flex-wrap items-center gap-3 text-sm">
+                  <span className={`inline-flex items-center gap-1 ${strengthColors[colony.strength] || 'text-gray-500'}`}>
+                    <AlertCircle className="h-3.5 w-3.5" />
                     {strengthLabels[colony.strength] || colony.strength}
                   </span>
-                  <span className="inline-flex items-center gap-1">
-                    <Egg className="h-3.5 w-3.5 text-gray-500" />
+                  <span className={`inline-flex items-center gap-1 ${breedColors[colony.breed] || 'text-gray-500'}`}>
+                    <Dna className="h-3.5 w-3.5" />
                     {breedLabels[colony.breed] || colony.breed}
                   </span>
                   {colony.isActive ? (
                     <span className="inline-flex items-center gap-1 text-green-600">
+                      <CheckCircle className="h-3.5 w-3.5" />
                       Активна
                     </span>
                   ) : (
                     <span className="inline-flex items-center gap-1 text-gray-400">
+                      <XCircle className="h-3.5 w-3.5" />
                       Неактивна
                     </span>
                   )}

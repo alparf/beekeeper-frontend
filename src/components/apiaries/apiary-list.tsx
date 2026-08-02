@@ -5,7 +5,7 @@ import { Apiary } from '@/types';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
-import { Edit2, Trash2, MapPin } from 'lucide-react';
+import { Edit2, Trash2, MapPin, CheckCircle, XCircle } from 'lucide-react';
 
 interface ApiaryListProps {
   apiaries: Apiary[];
@@ -41,10 +41,12 @@ export function ApiaryList({ apiaries, onEdit, onDelete }: ApiaryListProps) {
                   <div className="mt-2">
                     {apiary.isActive ? (
                       <span className="inline-flex items-center gap-1 text-green-600">
+                        <CheckCircle className="h-4 w-4" />
                         Активна
                       </span>
                     ) : (
                       <span className="inline-flex items-center gap-1 text-gray-400">
+                        <XCircle className="h-4 w-4" />
                         Неактивна
                       </span>
                     )}

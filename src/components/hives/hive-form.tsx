@@ -24,17 +24,30 @@ export function HiveForm({ onSubmit, onCancel, apiaries, initialData }: HiveForm
   const [frames, setFrames] = useState(initialData?.frames?.toString() || '12');
   const [apiaryId, setApiaryId] = useState(initialData?.apiaryId || (apiaries.length > 0 ? apiaries[0].id : 0));
 
+  useEffect(() => {
+    if (initialData) {
+      setNumber(initialData.number);
+      setType(initialData.type);
+      setYear(initialData.year?.toString() || '');
+      setMaterial(initialData.material);
+      setStatus(initialData.status);
+      setFrames(initialData.frames?.toString() || '12');
+      setApiaryId(initialData.apiaryId);
+    }
+  }, [initialData]);
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    onSubmit({
+    const data = {
       number,
       type,
-      year: year ? parseInt(year) : undefined,
+      year: year ? parseInt(year) : null,
       material,
       status,
       frames: parseInt(frames) || 12,
       apiaryId,
-    });
+    };
+    onSubmit(data);
   };
 
   return (

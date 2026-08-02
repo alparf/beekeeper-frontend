@@ -6,7 +6,7 @@ import { Hive } from '@/types';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
-import { Edit2, Trash2, Calendar, Hash, Home, Ruler, Shield } from 'lucide-react';
+import { Edit2, Trash2, Calendar, Hash, Ruler, MapPin, CheckCircle, XCircle, AlertCircle, TreePine, Box, Beaker, Wrench } from 'lucide-react';
 
 interface HiveListProps {
   hives: Hive[];
@@ -22,6 +22,13 @@ const typeLabels: Record<string, string> = {
   'другое': 'Другое',
 };
 
+const typeColors: Record<string, string> = {
+  'дадан': 'text-purple-600',
+  'рута': 'text-blue-600',
+  'горизонтальный': 'text-amber-600',
+  'другое': 'text-gray-500',
+};
+
 const materialLabels: Record<string, string> = {
   'дерево': 'Дерево',
   'пластик': 'Пластик',
@@ -29,10 +36,30 @@ const materialLabels: Record<string, string> = {
   'другое': 'Другое',
 };
 
+const materialColors: Record<string, string> = {
+  'дерево': 'text-amber-700',
+  'пластик': 'text-blue-500',
+  'пенополистирол': 'text-cyan-500',
+  'другое': 'text-gray-500',
+};
+
+const materialIcons: Record<string, React.ReactNode> = {
+  'дерево': <TreePine className="h-3.5 w-3.5" />,
+  'пластик': <Box className="h-3.5 w-3.5" />,
+  'пенополистирол': <Beaker className="h-3.5 w-3.5" />,
+  'другое': <Wrench className="h-3.5 w-3.5" />,
+};
+
 const statusLabels: Record<string, string> = {
   'активный': 'Активный',
   'резервный': 'Резервный',
   'списанный': 'Списанный',
+};
+
+const statusIcons: Record<string, React.ReactNode> = {
+  'активный': <CheckCircle className="h-3.5 w-3.5 text-green-600" />,
+  'резервный': <AlertCircle className="h-3.5 w-3.5 text-yellow-600" />,
+  'списанный': <XCircle className="h-3.5 w-3.5 text-gray-400" />,
 };
 
 export function HiveList({ hives, apiaries, onEdit, onDelete }: HiveListProps) {
@@ -84,7 +111,7 @@ export function HiveList({ hives, apiaries, onEdit, onDelete }: HiveListProps) {
                     {hive.number}
                   </h3>
                   <div className="flex items-center gap-2 text-sm text-gray-500 mt-1">
-                    <Home className="h-3.5 w-3.5" />
+                    <MapPin className="h-3.5 w-3.5" />
                     {getApiaryName(hive.apiaryId)}
                   </div>
                 </div>
@@ -109,27 +136,20 @@ export function HiveList({ hives, apiaries, onEdit, onDelete }: HiveListProps) {
               </div>
 
               <div className="mt-3 space-y-1.5">
-                <div className="flex flex-wrap items-center gap-3 text-sm text-gray-700">
-                  <span className="inline-flex items-center gap-1">
-                    <Ruler className="h-3.5 w-3.5 text-gray-500" />
+                <div className="flex flex-wrap items-center gap-3 text-sm">
+                  <span className={`inline-flex items-center gap-1 ${typeColors[hive.type] || 'text-gray-500'}`}>
+                    <Ruler className="h-3.5 w-3.5" />
                     {typeLabels[hive.type] || hive.type}
                   </span>
                   <span className="inline-flex items-center gap-1">
-                    <Shield className="h-3.5 w-3.5 text-gray-500" />
-                    {statusLabels[hive.status] || hive.status}
+                    {statusIcons[hive.status]}
+                    <span className={hive.status === 'активный' ? 'text-green-600' : hive.status === 'резервный' ? 'text-yellow-600' : 'text-gray-400'}>
+                      {statusLabels[hive.status]}
+                    </span>
                   </span>
                   {hive.material && (
-                    <span className="inline-flex items-center gap-1">
-                      <Image
-                        src="/hive.svg"
-                        alt="Материал"
-                        width={14}
-                        height={14}
-                        className="h-3.5 w-3.5"
-                        style={{
-                          filter: 'invert(40%) sepia(0%) saturate(0%) brightness(90%) contrast(90%)'
-                        }}
-                      />
+                    <span className={`inline-flex items-center gap-1 ${materialColors[hive.material] || 'text-gray-500'}`}>
+                      {materialIcons[hive.material] || <Wrench className="h-3.5 w-3.5" />}
                       {materialLabels[hive.material] || hive.material}
                     </span>
                   )}

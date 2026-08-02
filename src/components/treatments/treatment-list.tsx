@@ -24,6 +24,14 @@ const typeLabels: Record<string, string> = {
   'другое': 'Другое',
 };
 
+const typeColors: Record<string, string> = {
+  'клещ': 'text-red-600',
+  'нозематоз': 'text-orange-600',
+  'гнилец': 'text-purple-600',
+  'профилактика': 'text-green-600',
+  'другое': 'text-gray-500',
+};
+
 export function TreatmentList({ treatments, colonies, hives, onEdit, onDelete }: TreatmentListProps) {
   const [deleteConfirm, setDeleteConfirm] = useState<{ open: boolean; id: number | null }>({ open: false, id: null });
 
@@ -79,7 +87,16 @@ export function TreatmentList({ treatments, colonies, hives, onEdit, onDelete }:
                     })}
                   </h3>
                   <div className="flex items-center gap-2 text-sm text-gray-500 mt-1">
-                    <Home className="h-3.5 w-3.5" />
+                    <Image
+                      src="/hive.svg"
+                      alt="Улей"
+                      width={14}
+                      height={14}
+                      className="h-3.5 w-3.5"
+                      style={{
+                        filter: 'invert(40%) sepia(0%) saturate(0%) brightness(90%) contrast(90%)'
+                      }}
+                    />
                     Улей: {getHiveNumber(treatment.colonyId)}
                   </div>
                 </div>
@@ -104,9 +121,9 @@ export function TreatmentList({ treatments, colonies, hives, onEdit, onDelete }:
               </div>
 
               <div className="mt-3 space-y-1.5">
-                <div className="flex flex-wrap items-center gap-3 text-sm text-gray-700">
-                  <span className="inline-flex items-center gap-1">
-                    <Syringe className="h-3.5 w-3.5 text-gray-500" />
+                <div className="flex flex-wrap items-center gap-3 text-sm">
+                  <span className={`inline-flex items-center gap-1 ${typeColors[treatment.type] || 'text-gray-500'}`}>
+                    <Syringe className="h-3.5 w-3.5" />
                     {typeLabels[treatment.type] || treatment.type}
                   </span>
                   <span className="inline-flex items-center gap-1">

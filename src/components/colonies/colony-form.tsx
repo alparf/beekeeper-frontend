@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Colony, Hive } from '@/types';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -24,15 +24,26 @@ export function ColonyForm({ onSubmit, onCancel, hives, initialData }: ColonyFor
   const [isActive, setIsActive] = useState(initialData?.isActive ?? true);
   const [hiveId, setHiveId] = useState(initialData?.hiveId || (hives.length > 0 ? hives[0].id : 0));
 
+  useEffect(() => {
+    if (initialData) {
+      setBreed(initialData.breed);
+      setFormedAt(initialData.formedAt ? new Date(initialData.formedAt).toISOString().split('T')[0] : '');
+      setStrength(initialData.strength);
+      setIsActive(initialData.isActive);
+      setHiveId(initialData.hiveId);
+    }
+  }, [initialData]);
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    onSubmit({
+    const data = {
       breed,
-      formedAt: formedAt ? new Date(formedAt) : undefined,
+      formedAt: formedAt ? new Date(formedAt) : null,
       strength,
       isActive,
       hiveId,
-    });
+    };
+    onSubmit(data);
   };
 
   return (
