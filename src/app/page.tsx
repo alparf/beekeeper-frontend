@@ -1,0 +1,82 @@
+'use client';
+
+import { useState } from 'react';
+import Image from 'next/image';
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
+import { MapPin, Box, Users, ClipboardCheck, Droplets, Pill, LayoutDashboard } from 'lucide-react';
+import { ApiariesSection } from '@/components/sections/ApiariesSection';
+import { HivesSection } from '@/components/sections/HivesSection';
+import { ColoniesSection } from '@/components/sections/ColoniesSection';
+import { InspectionsSection } from '@/components/sections/InspectionsSection';
+import { HarvestsSection } from '@/components/sections/HarvestsSection';
+import { TreatmentsSection } from '@/components/sections/TreatmentsSection';
+import { DashboardSection } from '@/components/sections/DashboardSection';
+
+export default function Home() {
+  const [activeTab, setActiveTab] = useState('dashboard');
+
+  return (
+    <div className="space-y-6">
+      {/* Логотип и заголовок */}
+      <div className="flex items-center gap-3">
+        <Image
+          src="/logo.avif"
+          alt="BeeKeeper"
+          width={48}
+          height={48}
+          className="h-12 w-auto"
+          priority
+        />
+        <h1 className="text-3xl font-bold">BeeKeeper</h1>
+      </div>
+
+      <Tabs value={activeTab} onValueChange={setActiveTab}>
+        <TabsList className="flex flex-wrap gap-2 bg-transparent">
+          <TabsTrigger value="dashboard" className="gap-2">
+            <LayoutDashboard className="h-4 w-4" /> Статистика
+          </TabsTrigger>
+          <TabsTrigger value="apiaries" className="gap-2">
+            <MapPin className="h-4 w-4" /> Пасеки
+          </TabsTrigger>
+          <TabsTrigger value="hives" className="gap-2">
+            <Box className="h-4 w-4" /> Ульи
+          </TabsTrigger>
+          <TabsTrigger value="colonies" className="gap-2">
+            <Users className="h-4 w-4" /> Семьи
+          </TabsTrigger>
+          <TabsTrigger value="inspections" className="gap-2">
+            <ClipboardCheck className="h-4 w-4" /> Осмотры
+          </TabsTrigger>
+          <TabsTrigger value="harvests" className="gap-2">
+            <Droplets className="h-4 w-4" /> Медосбор
+          </TabsTrigger>
+          <TabsTrigger value="treatments" className="gap-2">
+            <Pill className="h-4 w-4" /> Обработки
+          </TabsTrigger>
+        </TabsList>
+        
+        <TabsContent value="dashboard">
+          <DashboardSection />
+        </TabsContent>
+        <TabsContent value="apiaries">
+          <ApiariesSection />
+        </TabsContent>
+        <TabsContent value="hives">
+          <HivesSection />
+        </TabsContent>
+        <TabsContent value="colonies">
+          <ColoniesSection />
+        </TabsContent>
+        <TabsContent value="inspections">
+          <InspectionsSection />
+        </TabsContent>
+        <TabsContent value="harvests">
+          <HarvestsSection />
+        </TabsContent>
+        <TabsContent value="treatments">
+          <TreatmentsSection />
+        </TabsContent>
+      </Tabs>
+    </div>
+  );
+}

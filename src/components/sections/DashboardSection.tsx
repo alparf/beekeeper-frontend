@@ -1,0 +1,243 @@
+'use client';
+
+import { useMemo } from 'react';
+import { useBeeData } from '@/hooks/useBeeData';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
+import { 
+  MapPin, Box, Users, Calendar, Droplet, Pill, AlertTriangle, CheckCircle, TrendingUp, TrendingDown 
+} from 'lucide-react';
+import { 
+  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, PieChart, Pie, Cell 
+} from 'recharts';
+
+export function DashboardSection() {
+  const { apiaries, hives, colonies, inspections, harvests, treatments, loading } = useBeeData();
+
+  const stats = useMemo(() => {
+    const totalApiaries = apiaries.length;
+    const totalHives = hives.length;
+    const totalColonies = colonies.length;
+    const activeColonies = colonies.filter(c => c.isActive).length;
+    const inactiveColonies = totalColonies - activeColonies;
+
+    const totalInspections = inspections.length;
+    const inspectionsLast30Days = inspections.filter(i => {
+      const diff = (new Date().getTime() - new Date(i.date).getTime()) / (1000 * 60 * 60 * 24);
+      return diff <= 30;
+    }).length;
+
+    const totalHarvest = harvests.reduce((sum, h) => sum + h.amount, 0);
+    const harvestByType = harvests.reduce((acc, h) => {
+      acc[h.type] = (acc[h.type] || 0) + h.amount;
+      return acc;
+    }, {} as Record<string, number>);
+    const harvestData = Object.entries(harvestByType).map(([type, amount]) => ({ type, amount }));
+
+    const totalTreatments = treatments.length;
+    const treatmentsByType = treatments.reduce((acc, t) => {
+      acc[t.type] = (acc[t.type] || 0) + 1;
+      return acc;
+    }, {} as Record<string, number>);
+    const treatmentData = Object.entries(treatmentsByType).map(([type, count]) => ({ type, count }));
+
+    // Предупреждения
+    const warnings = [];
+    // Семьи без матки
+    const coloniesWithoutQueen = colonies.filter(c => c.strength === 'без матки');
+    if (coloniesWithoutQueen.length > 0) {
+      warnings.push(`${coloniesWithoutQueen.length} семей без матки`);
+    }
+    // Ульи без осмотра более 30 дней
+    const hivesWithoutInspection = hives.filter(hive => {
+      const lastInspection = inspections
+        .filter(i => i.hiveId === hive.id)
+        .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())[0];
+      if (!lastInspection) return true;
+      const diff = (new Date().getTime() - new Date(lastInspection.date).getTime()) / (1000 * 60 * 60 * 24);
+      return diff > 30;
+    });
+    if (hivesWithoutInspection.length > 0) {
+      warnings.push(`${hivesWithoutInspection.length} ульев не осмотрены более 30 дней`);
+    }
+    // Слабые семьи
+    const weakColonies = colonies.filter(c => c.strength === 'слабая');
+    if (weakColonies.length > 0) {
+      warnings.push(`${weakColonies.length} слабых семей`);
+    }
+
+    return {
+      totalApiaries,
+      totalHives,
+      totalColonies,
+      activeColonies,
+      inactiveColonies,
+      totalInspections,
+      inspectionsLast30Days,
+      totalHarvest,
+      harvestData,
+      totalTreatments,
+      treatmentData,
+      warnings,
+    };
+  }, [apiaries, hives, colonies, inspections, harvests, treatments]);
+
+  if (loading) {
+    return (
+      <div className="space-y-4">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          {[...Array(4)].map((_, i) => <Skeleton key={i} className="h-24" />)}
+        </div>
+        <Skeleton className="h-64" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* Карточки */}
+      <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
+        <Card>
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <div className="text-sm text-gray-500">Пасеки</div>
+                <div className="text-2xl font-bold">{stats.totalApiaries}</div>
+              </div>
+              <MapPin className="h-8 w-8 text-gray-400" />
+            </div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <div className="text-sm text-gray-500">Ульи</div>
+                <div className="text-2xl font-bold">{stats.totalHives}</div>
+              </div>
+              <Box className="h-8 w-8 text-gray-400" />
+            </div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <div className="text-sm text-gray-500">Семьи</div>
+                <div className="text-2xl font-bold">{stats.totalColonies}</div>
+              </div>
+              <Users className="h-8 w-8 text-gray-400" />
+            </div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <div className="text-sm text-gray-500">Осмотры</div>
+                <div className="text-2xl font-bold">{stats.totalInspections}</div>
+                <div className="text-xs text-gray-400">за 30 дней: {stats.inspectionsLast30Days}</div>
+              </div>
+              <Calendar className="h-8 w-8 text-gray-400" />
+            </div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <div className="text-sm text-gray-500">Мёд (всего)</div>
+                <div className="text-2xl font-bold">{stats.totalHarvest.toFixed(1)} кг</div>
+              </div>
+              <Droplet className="h-8 w-8 text-gray-400" />
+            </div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <div className="text-sm text-gray-500">Обработки</div>
+                <div className="text-2xl font-bold">{stats.totalTreatments}</div>
+              </div>
+              <Pill className="h-8 w-8 text-gray-400" />
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Предупреждения */}
+      {stats.warnings.length > 0 && (
+        <Card className="border-yellow-300 bg-yellow-50">
+          <CardContent className="p-4">
+            <div className="flex items-start gap-2">
+              <AlertTriangle className="h-5 w-5 text-yellow-600 mt-0.5" />
+              <div>
+                <div className="font-medium text-yellow-800">Внимание</div>
+                <ul className="list-disc list-inside text-sm text-yellow-700">
+                  {stats.warnings.map((w, i) => <li key={i}>{w}</li>)}
+                </ul>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Графики */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {/* Медосбор по типам */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-lg">Медосбор по типам</CardTitle>
+          </CardHeader>
+          <CardContent>
+            {stats.harvestData.length > 0 ? (
+              <ResponsiveContainer width="100%" height={250}>
+                <BarChart data={stats.harvestData}>
+                  <CartesianGrid strokeDasharray="3 3" />
+                  <XAxis dataKey="type" />
+                  <YAxis />
+                  <Tooltip />
+                  <Bar dataKey="amount" fill="#f59e0b" />
+                </BarChart>
+              </ResponsiveContainer>
+            ) : (
+              <div className="text-center text-gray-400 py-8">Нет данных о медосборе</div>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Обработки по типам */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-lg">Обработки по типам</CardTitle>
+          </CardHeader>
+          <CardContent>
+            {stats.treatmentData.length > 0 ? (
+              <ResponsiveContainer width="100%" height={250}>
+                <PieChart>
+                  <Pie
+                    data={stats.treatmentData}
+                    dataKey="count"
+                    nameKey="type"
+                    cx="50%"
+                    cy="50%"
+                    outerRadius={80}
+                    label
+                  >
+                    {stats.treatmentData.map((_, index) => (
+                      <Cell key={`cell-${index}`} fill={['#3b82f6', '#ef4444', '#8b5cf6', '#22c55e', '#eab308'][index % 5]} />
+                    ))}
+                  </Pie>
+                  <Tooltip />
+                </PieChart>
+              </ResponsiveContainer>
+            ) : (
+              <div className="text-center text-gray-400 py-8">Нет данных об обработках</div>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+}
