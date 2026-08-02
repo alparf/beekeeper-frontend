@@ -1,12 +1,12 @@
 'use client';
 
 import { useState } from 'react';
+import Image from 'next/image';
 import { Harvest, Hive } from '@/types';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
-import { Edit2, Trash2, Calendar, Home, Droplets, Package } from 'lucide-react';
+import { Edit2, Trash2, Calendar, Home, Droplet, AlertCircle } from 'lucide-react';
 
 interface HarvestListProps {
   harvests: Harvest[];
@@ -32,19 +32,20 @@ export function HarvestList({ harvests, hives, onEdit, onDelete }: HarvestListPr
     return hive?.number || 'Неизвестный улей';
   };
 
-  const formatDate = (date: Date) => {
-    return new Date(date).toLocaleDateString('ru-RU', {
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric',
-    });
-  };
-
   if (harvests.length === 0) {
     return (
       <div className="text-center py-12 text-gray-500 border-2 border-dashed rounded-lg">
-        <Droplets className="h-12 w-12 mx-auto mb-3 text-gray-300" />
-        <p>Нет записей медосбора</p>
+        <Image
+          src="/honey.svg"
+          alt="Мёд"
+          width={48}
+          height={48}
+          className="mx-auto mb-3 opacity-50"
+          style={{
+            filter: 'invert(40%) sepia(0%) saturate(0%) brightness(90%) contrast(90%)'
+          }}
+        />
+        <p>Нет записей о медосборе</p>
         <p className="text-sm mt-1">Добавьте первую запись</p>
       </div>
     );
@@ -59,8 +60,21 @@ export function HarvestList({ harvests, hives, onEdit, onDelete }: HarvestListPr
               <div className="flex justify-between items-start">
                 <div className="flex-1">
                   <h3 className="font-semibold text-lg flex items-center gap-2">
-                    <Calendar className="h-5 w-5 text-amber-500" />
-                    {formatDate(harvest.date)}
+                    <Image
+                      src="/honey.svg"
+                      alt="Мёд"
+                      width={20}
+                      height={20}
+                      className="h-5 w-5"
+                      style={{
+                        filter: 'brightness(0) saturate(100%) invert(60%) sepia(95%) saturate(2500%) hue-rotate(20deg) brightness(95%) contrast(95%)'
+                      }}
+                    />
+                    {new Date(harvest.date).toLocaleDateString('ru-RU', {
+                      day: 'numeric',
+                      month: 'long',
+                      year: 'numeric',
+                    })}
                   </h3>
                   <div className="flex items-center gap-2 text-sm text-gray-500 mt-1">
                     <Home className="h-3.5 w-3.5" />
@@ -87,24 +101,26 @@ export function HarvestList({ harvests, hives, onEdit, onDelete }: HarvestListPr
                 </div>
               </div>
 
-              <div className="mt-3 space-y-2">
-                <div className="flex items-center gap-3">
-                  <div className="flex items-center gap-1.5 text-xl font-bold text-amber-600">
-                    <Package className="h-5 w-5" />
+              <div className="mt-3 space-y-1.5">
+                <div className="flex flex-wrap items-center gap-3 text-sm text-gray-700">
+                  <span className="inline-flex items-center gap-1">
+                    <Droplet className="h-3.5 w-3.5 text-gray-500" />
                     {harvest.amount} кг
-                  </div>
-                  <Badge variant="outline">{typeLabels[harvest.type] || harvest.type}</Badge>
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    {typeLabels[harvest.type] || harvest.type}
+                  </span>
+                  {harvest.quality && (
+                    <span className="text-sm text-gray-500">
+                      Качество: {harvest.quality}
+                    </span>
+                  )}
                 </div>
 
-                {harvest.quality && (
-                  <div className="text-sm text-gray-600">
-                    Качество: {harvest.quality}
-                  </div>
-                )}
-
                 {harvest.notes && (
-                  <div className="text-sm text-gray-600 bg-gray-50 p-2 rounded-lg">
-                    {harvest.notes}
+                  <div className="flex items-start gap-1 text-sm text-gray-600 bg-gray-50 p-2 rounded-lg">
+                    <AlertCircle className="h-3.5 w-3.5 text-gray-400 mt-0.5 flex-shrink-0" />
+                    <span>{harvest.notes}</span>
                   </div>
                 )}
               </div>
@@ -115,7 +131,7 @@ export function HarvestList({ harvests, hives, onEdit, onDelete }: HarvestListPr
 
       <ConfirmDialog
         isOpen={deleteConfirm.open}
-        title="Удаление записи медосбора"
+        title="Удаление записи о медосборе"
         message="Вы уверены, что хотите удалить эту запись?"
         onConfirm={() => {
           if (deleteConfirm.id) onDelete(deleteConfirm.id);

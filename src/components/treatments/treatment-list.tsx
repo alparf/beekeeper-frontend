@@ -1,12 +1,12 @@
 'use client';
 
 import { useState } from 'react';
+import Image from 'next/image';
 import { Treatment, Colony, Hive } from '@/types';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
-import { Edit2, Trash2, Calendar, Home, Pill, CheckCircle, XCircle } from 'lucide-react';
+import { Edit2, Trash2, Home, CheckCircle, XCircle, Syringe, AlertCircle } from 'lucide-react';
 
 interface TreatmentListProps {
   treatments: Treatment[];
@@ -24,14 +24,6 @@ const typeLabels: Record<string, string> = {
   'другое': 'Другое',
 };
 
-const typeColors: Record<string, string> = {
-  'клещ': 'bg-red-100 text-red-800',
-  'нозематоз': 'bg-orange-100 text-orange-800',
-  'гнилец': 'bg-purple-100 text-purple-800',
-  'профилактика': 'bg-green-100 text-green-800',
-  'другое': 'bg-gray-100 text-gray-800',
-};
-
 export function TreatmentList({ treatments, colonies, hives, onEdit, onDelete }: TreatmentListProps) {
   const [deleteConfirm, setDeleteConfirm] = useState<{ open: boolean; id: number | null }>({ open: false, id: null });
 
@@ -42,15 +34,19 @@ export function TreatmentList({ treatments, colonies, hives, onEdit, onDelete }:
     return hive?.number || `Семья #${colony.id}`;
   };
 
-  const getColonyInfo = (colonyId: number) => {
-    const colony = colonies.find(c => c.id === colonyId);
-    return colony;
-  };
-
   if (treatments.length === 0) {
     return (
       <div className="text-center py-12 text-gray-500 border-2 border-dashed rounded-lg">
-        <Pill className="h-12 w-12 mx-auto mb-3 text-gray-300" />
+        <Image
+          src="/tablet.svg"
+          alt="Обработки"
+          width={48}
+          height={48}
+          className="mx-auto mb-3 opacity-50"
+          style={{
+            filter: 'invert(40%) sepia(0%) saturate(0%) brightness(90%) contrast(90%)'
+          }}
+        />
         <p>Нет обработок</p>
         <p className="text-sm mt-1">Добавьте первую обработку</p>
       </div>
@@ -66,7 +62,16 @@ export function TreatmentList({ treatments, colonies, hives, onEdit, onDelete }:
               <div className="flex justify-between items-start">
                 <div className="flex-1">
                   <h3 className="font-semibold text-lg flex items-center gap-2">
-                    <Calendar className="h-5 w-5 text-blue-500" />
+                    <Image
+                      src="/tablet.svg"
+                      alt="Дата обработки"
+                      width={20}
+                      height={20}
+                      className="h-5 w-5"
+                      style={{
+                        filter: 'brightness(0) saturate(100%) invert(35%) sepia(80%) saturate(1800%) hue-rotate(195deg) brightness(85%) contrast(95%)'
+                      }}
+                    />
                     {new Date(treatment.date).toLocaleDateString('ru-RU', {
                       day: 'numeric',
                       month: 'long',
@@ -98,26 +103,32 @@ export function TreatmentList({ treatments, colonies, hives, onEdit, onDelete }:
                 </div>
               </div>
 
-              <div className="mt-3 space-y-2">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <Badge className={typeColors[treatment.type] || 'bg-gray-100'}>
+              <div className="mt-3 space-y-1.5">
+                <div className="flex flex-wrap items-center gap-3 text-sm text-gray-700">
+                  <span className="inline-flex items-center gap-1">
+                    <Syringe className="h-3.5 w-3.5 text-gray-500" />
                     {typeLabels[treatment.type] || treatment.type}
-                  </Badge>
-                  {treatment.effective ? (
-                    <Badge className="bg-green-100 text-green-800"> Эффективно</Badge>
-                  ) : (
-                    <Badge className="bg-red-100 text-red-800"> Неэффективно</Badge>
-                  )}
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    {treatment.effective ? (
+                      <CheckCircle className="h-3.5 w-3.5 text-green-600" />
+                    ) : (
+                      <XCircle className="h-3.5 w-3.5 text-red-600" />
+                    )}
+                    {treatment.product}
+                  </span>
                 </div>
 
-                <div className="text-sm">
-                  <span className="font-medium">Препарат:</span> {treatment.product}
-                  {treatment.dosage && ` (${treatment.dosage})`}
-                </div>
+                {treatment.dosage && (
+                  <div className="text-sm text-gray-600">
+                    Дозировка: {treatment.dosage}
+                  </div>
+                )}
 
                 {treatment.notes && (
-                  <div className="text-sm text-gray-600 bg-gray-50 p-2 rounded-lg">
-                    {treatment.notes}
+                  <div className="flex items-start gap-1 text-sm text-gray-600 bg-gray-50 p-2 rounded-lg">
+                    <AlertCircle className="h-3.5 w-3.5 text-gray-400 mt-0.5 flex-shrink-0" />
+                    <span>{treatment.notes}</span>
                   </div>
                 )}
               </div>

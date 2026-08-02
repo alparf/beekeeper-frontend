@@ -1,12 +1,13 @@
 'use client';
 
 import { useState } from 'react';
+import Image from 'next/image';
 import { Inspection, Hive } from '@/types';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
-import { Edit2, Trash2, Calendar, Home, Image, AlertCircle, Crown, Egg, Droplet, Sprout } from 'lucide-react';
+import { Edit2, Trash2, Home, Image as ImageIcon, AlertCircle, Crown, Egg, Droplet, Sprout } from 'lucide-react';
 
 interface InspectionListProps {
   inspections: Inspection[];
@@ -34,7 +35,16 @@ export function InspectionList({ inspections, hives, onEdit, onDelete }: Inspect
   if (inspections.length === 0) {
     return (
       <div className="text-center py-12 text-gray-500 border-2 border-dashed rounded-lg">
-        <AlertCircle className="h-12 w-12 mx-auto mb-3 text-gray-300" />
+        <Image
+          src="/inspection.svg"
+          alt="Осмотры"
+          width={48}
+          height={48}
+          className="mx-auto mb-3 opacity-50"
+          style={{
+            filter: 'invert(40%) sepia(0%) saturate(0%) brightness(90%) contrast(90%)'
+          }}
+        />
         <p>Нет осмотров</p>
         <p className="text-sm mt-1">Добавьте первый осмотр</p>
       </div>
@@ -50,7 +60,16 @@ export function InspectionList({ inspections, hives, onEdit, onDelete }: Inspect
               <div className="flex justify-between items-start">
                 <div className="flex-1">
                   <h3 className="font-semibold text-lg flex items-center gap-2">
-                    <Calendar className="h-5 w-5 text-gray-500" />
+                    <Image
+                      src="/inspection.svg"
+                      alt="Дата осмотра"
+                      width={20}
+                      height={20}
+                      className="h-5 w-5"
+                      style={{
+                        filter: 'brightness(0) saturate(100%) invert(40%) sepia(90%) saturate(2500%) hue-rotate(10deg) brightness(85%) contrast(95%)'
+                      }}
+                    />
                     {formatDate(inspection.date)}
                   </h3>
                   <div className="flex items-center gap-2 text-sm text-gray-500 mt-1">
@@ -87,7 +106,7 @@ export function InspectionList({ inspections, hives, onEdit, onDelete }: Inspect
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1.5 text-sm text-blue-600 hover:underline"
                   >
-                    <Image className="h-4 w-4" />
+                    <ImageIcon className="h-4 w-4" />
                     Фото
                   </a>
                 </div>

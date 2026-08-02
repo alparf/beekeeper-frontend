@@ -29,6 +29,7 @@ export function HarvestsSection() {
       ]);
       const harvestsData = await harvestsRes.json();
       const hivesData = await hivesRes.json();
+      console.log('Harvests data:', harvestsData); // Добавьте для отладки
       setHarvests(harvestsData);
       setHives(hivesData);
     } catch (error) {
@@ -81,11 +82,14 @@ export function HarvestsSection() {
 
   const filtered = harvests.filter(harvest => {
     const hive = hives.find(h => h.id === harvest.hiveId);
-    const matchSearch = harvest.notes?.toLowerCase().includes(searchQuery.toLowerCase()) || false;
+    const matchSearch = (hive?.number || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (harvest.notes || '').toLowerCase().includes(searchQuery.toLowerCase());
     const matchHive = hiveFilter ? harvest.hiveId === parseInt(hiveFilter) : true;
     const matchType = typeFilter ? harvest.type === typeFilter : true;
     return matchSearch && matchHive && matchType;
   });
+
+  console.log('Filtered harvests:', filtered); // Для отладки
 
   if (loading) return <div className="text-center py-8">Загрузка...</div>;
 
@@ -94,7 +98,7 @@ export function HarvestsSection() {
       <div className="flex justify-between items-center">
         <h2 className="text-2xl font-bold">Медосбор ({filtered.length})</h2>
         <Button onClick={() => setShowForm(true)}>
-          <Plus className="mr-2 h-4 w-4" /> Добавить запись
+          <Plus className="mr-2 h-4 w-4" /> Новая запись
         </Button>
       </div>
 
