@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Inspection, Hive } from '@/types';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -16,6 +16,8 @@ interface InspectionFormProps {
   initialData?: Inspection;
 }
 
+type BehaviorType = 'спокойное' | 'агрессивное' | 'тревожное';
+
 export function InspectionForm({ onSubmit, onCancel, hives, initialData }: InspectionFormProps) {
   const [date, setDate] = useState(
     initialData?.date ? new Date(initialData.date).toISOString().split('T')[0] : new Date().toISOString().split('T')[0]
@@ -25,27 +27,44 @@ export function InspectionForm({ onSubmit, onCancel, hives, initialData }: Inspe
   const [broodPresent, setBroodPresent] = useState(initialData?.broodPresent ?? false);
   const [honey, setHoney] = useState(initialData?.honey ?? false);
   const [pollen, setPollen] = useState(initialData?.pollen ?? false);
-  const [behavior, setBehavior] = useState<Inspection['behavior']>(initialData?.behavior || '');
+  const [behavior, setBehavior] = useState<BehaviorType | ''>(initialData?.behavior || '');
   const [pests, setPests] = useState(initialData?.pests || '');
   const [diseases, setDiseases] = useState(initialData?.diseases || '');
   const [notes, setNotes] = useState(initialData?.notes || '');
   const [photoUrl, setPhotoUrl] = useState(initialData?.photoUrl || '');
 
+  useEffect(() => {
+    if (initialData) {
+      setDate(new Date(initialData.date).toISOString().split('T')[0]);
+      setHiveId(initialData.hiveId);
+      setQueenPresent(initialData.queenPresent ?? false);
+      setBroodPresent(initialData.broodPresent ?? false);
+      setHoney(initialData.honey ?? false);
+      setPollen(initialData.pollen ?? false);
+      setBehavior((initialData.behavior as BehaviorType) || '');
+      setPests(initialData.pests || '');
+      setDiseases(initialData.diseases || '');
+      setNotes(initialData.notes || '');
+      setPhotoUrl(initialData.photoUrl || '');
+    }
+  }, [initialData]);
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    onSubmit({
+    const data = {
       date: new Date(date),
       hiveId,
-      queenPresent: queenPresent || undefined,
-      broodPresent: broodPresent || undefined,
-      honey: honey || undefined,
-      pollen: pollen || undefined,
-      behavior: behavior || undefined,
-      pests: pests || undefined,
-      diseases: diseases || undefined,
-      notes: notes || undefined,
-      photoUrl: photoUrl || undefined,
-    });
+      queenPresent: queenPresent || null,
+      broodPresent: broodPresent || null,
+      honey: honey || null,
+      pollen: pollen || null,
+      behavior: behavior || null,
+      pests: pests || null,
+      diseases: diseases || null,
+      notes: notes || null,
+      photoUrl: photoUrl || null,
+    };
+    onSubmit(data);
   };
 
   return (
@@ -134,7 +153,7 @@ export function InspectionForm({ onSubmit, onCancel, hives, initialData }: Inspe
               <select
                 id="behavior"
                 value={behavior}
-                onChange={(e) => setBehavior(e.target.value as Inspection['behavior'])}
+                onChange={(e) => setBehavior(e.target.value as BehaviorType | '')}
                 className="w-full h-10 rounded-md border border-gray-300 bg-white px-3 py-2 text-sm"
               >
                 <option value="">Не указано</option>

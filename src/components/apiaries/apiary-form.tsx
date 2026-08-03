@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Apiary } from '@/types';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -11,12 +11,21 @@ import { X, Save } from 'lucide-react';
 interface ApiaryFormProps {
   onSubmit: (data: Omit<Apiary, 'id' | 'createdAt' | 'updatedAt'>) => void;
   onCancel: () => void;
+  initialData?: Apiary; // добавляем опциональное свойство
 }
 
-export function ApiaryForm({ onSubmit, onCancel }: ApiaryFormProps) {
-  const [name, setName] = useState('');
-  const [location, setLocation] = useState('');
-  const [isActive, setIsActive] = useState(true);
+export function ApiaryForm({ onSubmit, onCancel, initialData }: ApiaryFormProps) {
+  const [name, setName] = useState(initialData?.name || '');
+  const [location, setLocation] = useState(initialData?.location || '');
+  const [isActive, setIsActive] = useState(initialData?.isActive ?? true);
+
+  useEffect(() => {
+    if (initialData) {
+      setName(initialData.name);
+      setLocation(initialData.location || '');
+      setIsActive(initialData.isActive);
+    }
+  }, [initialData]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -26,12 +35,12 @@ export function ApiaryForm({ onSubmit, onCancel }: ApiaryFormProps) {
   return (
     <Card className="mb-6">
       <CardHeader>
-        <CardTitle>Новая пасека</CardTitle>
+        <CardTitle>{initialData ? 'Редактировать пасеку' : 'Новая пасека'}</CardTitle>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <Label htmlFor="name">Название</Label>
+            <Label htmlFor="name">Название *</Label>
             <Input
               id="name"
               value={name}
@@ -64,7 +73,7 @@ export function ApiaryForm({ onSubmit, onCancel }: ApiaryFormProps) {
               <X className="h-4 w-4" /> Отмена
             </Button>
             <Button type="submit" className="gap-1">
-              <Save className="h-4 w-4" /> Добавить
+              <Save className="h-4 w-4" /> {initialData ? 'Сохранить' : 'Добавить'}
             </Button>
           </div>
         </form>

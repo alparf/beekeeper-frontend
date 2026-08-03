@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Treatment, Colony, Hive } from '@/types';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -28,20 +28,32 @@ export function TreatmentForm({ onSubmit, onCancel, colonies, hives, initialData
   const [effective, setEffective] = useState(initialData?.effective ?? true);
   const [notes, setNotes] = useState(initialData?.notes || '');
 
+  useEffect(() => {
+    if (initialData) {
+      setDate(new Date(initialData.date).toISOString().split('T')[0]);
+      setColonyId(initialData.colonyId);
+      setType(initialData.type);
+      setProduct(initialData.product);
+      setDosage(initialData.dosage || '');
+      setEffective(initialData.effective ?? true);
+      setNotes(initialData.notes || '');
+    }
+  }, [initialData]);
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    onSubmit({
+    const data = {
       date: new Date(date),
       colonyId,
       type,
       product,
-      dosage: dosage || undefined,
+      dosage: dosage || null,
       effective,
-      notes: notes || undefined,
-    });
+      notes: notes || null,
+    };
+    onSubmit(data);
   };
 
-  // Получаем улей для выбранной семьи (для отображения)
   const selectedColony = colonies.find(c => c.id === colonyId);
   const selectedHive = selectedColony ? hives.find(h => h.id === selectedColony.hiveId) : null;
 

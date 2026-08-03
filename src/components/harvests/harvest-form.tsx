@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Harvest, Hive } from '@/types';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -26,16 +26,28 @@ export function HarvestForm({ onSubmit, onCancel, hives, initialData }: HarvestF
   const [quality, setQuality] = useState(initialData?.quality || '');
   const [notes, setNotes] = useState(initialData?.notes || '');
 
+  useEffect(() => {
+    if (initialData) {
+      setDate(new Date(initialData.date).toISOString().split('T')[0]);
+      setHiveId(initialData.hiveId);
+      setAmount(initialData.amount?.toString() || '');
+      setType(initialData.type);
+      setQuality(initialData.quality || '');
+      setNotes(initialData.notes || '');
+    }
+  }, [initialData]);
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    onSubmit({
+    const data = {
       date: new Date(date),
       hiveId,
       amount: parseFloat(amount) || 0,
       type,
-      quality: quality || undefined,
-      notes: notes || undefined,
-    });
+      quality: quality || null,
+      notes: notes || null,
+    };
+    onSubmit(data);
   };
 
   return (
@@ -47,7 +59,7 @@ export function HarvestForm({ onSubmit, onCancel, hives, initialData }: HarvestF
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <Label htmlFor="date">Дата сбора *</Label>
+              <Label htmlFor="date">Дата откачки *</Label>
               <Input
                 id="date"
                 type="date"
@@ -84,7 +96,7 @@ export function HarvestForm({ onSubmit, onCancel, hives, initialData }: HarvestF
                 step="0.1"
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
-                placeholder="10.5"
+                placeholder="0.0"
                 required
               />
             </div>
@@ -114,7 +126,7 @@ export function HarvestForm({ onSubmit, onCancel, hives, initialData }: HarvestF
               id="quality"
               value={quality}
               onChange={(e) => setQuality(e.target.value)}
-              placeholder="Влажность, диастаза..."
+              placeholder="Например: влажность 18%, диастаза 15"
             />
           </div>
 
@@ -124,7 +136,7 @@ export function HarvestForm({ onSubmit, onCancel, hives, initialData }: HarvestF
               id="notes"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              placeholder="Дополнительные наблюдения..."
+              placeholder="Дополнительная информация..."
               rows={3}
             />
           </div>

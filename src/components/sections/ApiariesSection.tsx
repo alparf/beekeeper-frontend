@@ -13,6 +13,7 @@ export function ApiariesSection() {
   const [apiaries, setApiaries] = useState<Apiary[]>([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
+  const [editingApiary, setEditingApiary] = useState<Apiary | undefined>(undefined);
   const [searchQuery, setSearchQuery] = useState('');
   const { getBaseUrl } = useApi();
 
@@ -43,9 +44,31 @@ export function ApiariesSection() {
     fetchApiaries();
   };
 
+  const handleUpdate = async (data: Omit<Apiary, 'id' | 'createdAt' | 'updatedAt'>) => {
+    if (!editingApiary) return;
+    await fetch(`${getBaseUrl()}/apiaries/${editingApiary.id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    });
+    setEditingApiary(undefined);
+    setShowForm(false);
+    fetchApiaries();
+  };
+
   const handleDelete = async (id: number) => {
     await fetch(`${getBaseUrl()}/apiaries/${id}`, { method: 'DELETE' });
     fetchApiaries();
+  };
+
+  const handleEdit = (apiary: Apiary) => {
+    setEditingApiary(apiary);
+    setShowForm(true);
+  };
+
+  const handleCancel = () => {
+    setShowForm(false);
+    setEditingApiary(undefined);
   };
 
   const filtered = apiaries.filter(a =>
@@ -58,16 +81,17 @@ export function ApiariesSection() {
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
-        <h2 className="text-2xl font-bold">Пасеки</h2>
+        <h2 className="text-2xl font-bold">Пасеки ({filtered.length})</h2>
         <Button onClick={() => setShowForm(true)}>
-          <Plus className="mr-2 h-4 w-4" /> Новая пасека
+          Новая пасека
         </Button>
       </div>
 
       {showForm && (
         <ApiaryForm
-          onSubmit={handleAdd}
-          onCancel={() => setShowForm(false)}
+          onSubmit={editingApiary ? handleUpdate : handleAdd}
+          onCancel={handleCancel}
+          initialData={editingApiary}
         />
       )}
 
@@ -76,7 +100,11 @@ export function ApiariesSection() {
         onSearchChange={setSearchQuery}
       />
 
-      <ApiaryList apiaries={filtered} onDelete={handleDelete} />
+      <ApiaryList
+        apiaries={filtered}
+        onEdit={handleEdit}
+        onDelete={handleDelete}
+      />
     </div>
   );
 }
