@@ -29,7 +29,7 @@ export function HarvestsSection() {
       ]);
       const harvestsData = await harvestsRes.json();
       const hivesData = await hivesRes.json();
-      console.log('Harvests data:', harvestsData); // Добавьте для отладки
+      console.log('Harvests data:', harvestsData);
       setHarvests(harvestsData);
       setHives(hivesData);
     } catch (error) {
@@ -129,4 +129,4 @@ export function HarvestsSection() {
       />
     </div>
   );
-}   
+}
