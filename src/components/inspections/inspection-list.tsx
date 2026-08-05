@@ -36,28 +36,28 @@ const behaviorConfig: Record<string, { icon: React.ReactNode; color: string; lab
 const statusConfig: Record<string, { icon: React.ReactNode; presentColor: string; absentColor: string; presentLabel: string; absentLabel: string }> = {
   'queen': {
     icon: <Crown className="h-3.5 w-3.5" />,
-    presentColor: 'text-purple-600',
+    presentColor: 'text-gray-600',
     absentColor: 'text-gray-400',
     presentLabel: 'Матка',
     absentLabel: 'Нет матки'
   },
   'brood': {
     icon: <Egg className="h-3.5 w-3.5" />,
-    presentColor: 'text-orange-500',
+    presentColor: 'text-gray-600',
     absentColor: 'text-gray-400',
     presentLabel: 'Расплод',
     absentLabel: 'Нет расплода'
   },
   'honey': {
     icon: <Droplet className="h-3.5 w-3.5" />,
-    presentColor: 'text-amber-500',
+    presentColor: 'text-gray-600',
     absentColor: 'text-gray-400',
     presentLabel: 'Мёд',
     absentLabel: 'Нет мёда'
   },
   'pollen': {
     icon: <Sprout className="h-3.5 w-3.5" />,
-    presentColor: 'text-yellow-600',
+    presentColor: 'text-gray-600',
     absentColor: 'text-gray-400',
     presentLabel: 'Перга',
     absentLabel: 'Нет перги'
