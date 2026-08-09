@@ -16,7 +16,7 @@ export function HarvestsSection() {
   const [showForm, setShowForm] = useState(false);
   const [editingHarvest, setEditingHarvest] = useState<Harvest | undefined>(undefined);
   const [searchQuery, setSearchQuery] = useState('');
-  const [hiveFilter, setHiveFilter] = useState('');
+  const [yearFilter, setYearFilter] = useState('');
   const [typeFilter, setTypeFilter] = useState('');
   const { getBaseUrl } = useApi();
 
@@ -29,7 +29,6 @@ export function HarvestsSection() {
       ]);
       const harvestsData = await harvestsRes.json();
       const hivesData = await hivesRes.json();
-      console.log('Harvests data:', harvestsData);
       setHarvests(harvestsData);
       setHives(hivesData);
     } catch (error) {
@@ -84,12 +83,12 @@ export function HarvestsSection() {
     const hive = hives.find(h => h.id === harvest.hiveId);
     const matchSearch = (hive?.number || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
       (harvest.notes || '').toLowerCase().includes(searchQuery.toLowerCase());
-    const matchHive = hiveFilter ? harvest.hiveId === parseInt(hiveFilter) : true;
     const matchType = typeFilter ? harvest.type === typeFilter : true;
-    return matchSearch && matchHive && matchType;
+    const matchYear = yearFilter
+      ? new Date(harvest.date).getFullYear().toString() === yearFilter
+      : true;
+    return matchSearch && matchType && matchYear;
   });
-
-  console.log('Filtered harvests:', filtered); // Для отладки
 
   if (loading) return <div className="text-center py-8">Загрузка...</div>;
 
@@ -98,7 +97,7 @@ export function HarvestsSection() {
       <div className="flex justify-between items-center">
         <h2 className="text-2xl font-bold">Медосбор ({filtered.length})</h2>
         <Button onClick={() => setShowForm(true)}>
-          Новая запись
+          <Plus className="mr-2 h-4 w-4" /> Добавить запись
         </Button>
       </div>
 
@@ -112,11 +111,10 @@ export function HarvestsSection() {
       )}
 
       <HarvestFilters
-        hives={hives}
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
-        hiveFilter={hiveFilter}
-        onHiveFilterChange={setHiveFilter}
+        yearFilter={yearFilter}
+        onYearFilterChange={setYearFilter}
         typeFilter={typeFilter}
         onTypeFilterChange={setTypeFilter}
       />

@@ -1,15 +1,13 @@
 'use client';
 
-import { Hive } from '@/types';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
 interface InspectionFiltersProps {
-  hives: Hive[];
   searchQuery: string;
   onSearchChange: (query: string) => void;
-  hiveFilter: string;
-  onHiveFilterChange: (hiveId: string) => void;
+  hiveTypeFilter: string;
+  onHiveTypeFilterChange: (hiveType: string) => void;
   behaviorFilter: string;
   onBehaviorFilterChange: (behavior: string) => void;
 }
@@ -21,12 +19,19 @@ const behaviorOptions = [
   { value: 'тревожное', label: 'Тревожное' },
 ];
 
+const hiveTypeOptions = [
+  { value: '', label: 'Все типы ульев' },
+  { value: 'дадан', label: 'Дадан' },
+  { value: 'рута', label: 'Рута' },
+  { value: 'горизонтальный', label: 'Горизонтальный' },
+  { value: 'другое', label: 'Другое' },
+];
+
 export function InspectionFilters({
-  hives = [],
   searchQuery,
   onSearchChange,
-  hiveFilter,
-  onHiveFilterChange,
+  hiveTypeFilter,
+  onHiveTypeFilterChange,
   behaviorFilter,
   onBehaviorFilterChange,
 }: InspectionFiltersProps) {
@@ -44,17 +49,16 @@ export function InspectionFilters({
         </div>
 
         <div>
-          <Label htmlFor="hive">Улей</Label>
+          <Label htmlFor="hiveType">Тип улья</Label>
           <select
-            id="hive"
-            value={hiveFilter}
-            onChange={(e) => onHiveFilterChange(e.target.value)}
+            id="hiveType"
+            value={hiveTypeFilter}
+            onChange={(e) => onHiveTypeFilterChange(e.target.value)}
             className="w-full h-10 rounded-md border border-gray-300 bg-white px-3 py-2 text-sm"
           >
-            <option value="">Все ульи</option>
-            {Array.isArray(hives) && hives.map((hive) => (
-              <option key={hive.id} value={hive.id}>
-                {hive.number}
+            {hiveTypeOptions.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
               </option>
             ))}
           </select>

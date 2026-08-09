@@ -93,19 +93,6 @@ export function ColonyList({ colonies, hives, onEdit, onDelete }: ColonyListProp
                     />
                     {getHiveNumber(colony.hiveId)}
                   </h3>
-                  <div className="flex items-center gap-2 text-sm text-gray-500 mt-1">
-                    <Image
-                      src="/hive.svg"
-                      alt="Улей"
-                      width={14}
-                      height={14}
-                      className="h-3.5 w-3.5"
-                      style={{
-                        filter: 'invert(40%) sepia(0%) saturate(0%) brightness(90%) contrast(90%)'
-                      }}
-                    />
-                    Улей: {getHiveNumber(colony.hiveId)}
-                  </div>
                 </div>
                 <div className="flex gap-1">
                   <Button

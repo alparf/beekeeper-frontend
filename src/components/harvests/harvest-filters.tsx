@@ -1,15 +1,13 @@
 'use client';
 
-import { Hive } from '@/types';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
 interface HarvestFiltersProps {
-  hives: Hive[];
   searchQuery: string;
   onSearchChange: (query: string) => void;
-  hiveFilter: string;
-  onHiveFilterChange: (hiveId: string) => void;
+  yearFilter: string;
+  onYearFilterChange: (year: string) => void;
   typeFilter: string;
   onTypeFilterChange: (type: string) => void;
 }
@@ -25,14 +23,17 @@ const typeOptions = [
 ];
 
 export function HarvestFilters({
-  hives = [],
   searchQuery,
   onSearchChange,
-  hiveFilter,
-  onHiveFilterChange,
+  yearFilter,
+  onYearFilterChange,
   typeFilter,
   onTypeFilterChange,
 }: HarvestFiltersProps) {
+  // Генерируем список годов от текущего на 10 лет назад
+  const currentYear = new Date().getFullYear();
+  const years = Array.from({ length: 11 }, (_, i) => currentYear - i);
+
   return (
     <div className="bg-white p-4 rounded-lg border border-gray-200 space-y-4">
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -47,17 +48,17 @@ export function HarvestFilters({
         </div>
 
         <div>
-          <Label htmlFor="hive">Улей</Label>
+          <Label htmlFor="year">Сезон (год)</Label>
           <select
-            id="hive"
-            value={hiveFilter}
-            onChange={(e) => onHiveFilterChange(e.target.value)}
+            id="year"
+            value={yearFilter}
+            onChange={(e) => onYearFilterChange(e.target.value)}
             className="w-full h-10 rounded-md border border-gray-300 bg-white px-3 py-2 text-sm"
           >
-            <option value="">Все ульи</option>
-            {Array.isArray(hives) && hives.map((hive) => (
-              <option key={hive.id} value={hive.id}>
-                {hive.number}
+            <option value="">Все сезоны</option>
+            {years.map((year) => (
+              <option key={year} value={year}>
+                {year}
               </option>
             ))}
           </select>

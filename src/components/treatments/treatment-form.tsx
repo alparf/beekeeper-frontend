@@ -25,7 +25,7 @@ export function TreatmentForm({ onSubmit, onCancel, colonies, hives, initialData
   const [type, setType] = useState<Treatment['type']>(initialData?.type || 'клещ');
   const [product, setProduct] = useState(initialData?.product || '');
   const [dosage, setDosage] = useState(initialData?.dosage || '');
-  const [effective, setEffective] = useState(initialData?.effective ?? true);
+  const [completed, setCompleted] = useState(initialData?.effective ?? true); // true = выполнена
   const [notes, setNotes] = useState(initialData?.notes || '');
 
   useEffect(() => {
@@ -35,7 +35,7 @@ export function TreatmentForm({ onSubmit, onCancel, colonies, hives, initialData
       setType(initialData.type);
       setProduct(initialData.product);
       setDosage(initialData.dosage || '');
-      setEffective(initialData.effective ?? true);
+      setCompleted(initialData.effective ?? true);
       setNotes(initialData.notes || '');
     }
   }, [initialData]);
@@ -48,7 +48,7 @@ export function TreatmentForm({ onSubmit, onCancel, colonies, hives, initialData
       type,
       product,
       dosage: dosage || null,
-      effective,
+      effective: completed, // сохраняем как effective
       notes: notes || null,
     };
     onSubmit(data);
@@ -143,12 +143,12 @@ export function TreatmentForm({ onSubmit, onCancel, colonies, hives, initialData
             <div className="flex items-center gap-2 pt-6">
               <input
                 type="checkbox"
-                id="effective"
-                checked={effective}
-                onChange={(e) => setEffective(e.target.checked)}
+                id="completed"
+                checked={completed}
+                onChange={(e) => setCompleted(e.target.checked)}
                 className="rounded border-gray-300"
               />
-              <Label htmlFor="effective" className="text-sm">Обработка эффективна</Label>
+              <Label htmlFor="completed" className="text-sm">Обработка выполнена</Label>
             </div>
           </div>
 

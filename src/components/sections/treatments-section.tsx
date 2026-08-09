@@ -18,7 +18,7 @@ export function TreatmentsSection() {
   const [editingTreatment, setEditingTreatment] = useState<Treatment | undefined>(undefined);
   const [searchQuery, setSearchQuery] = useState('');
   const [typeFilter, setTypeFilter] = useState('');
-  const [effectiveFilter, setEffectiveFilter] = useState('');
+  const [statusFilter, setStatusFilter] = useState('');
   const { getBaseUrl } = useApi();
 
   const fetchData = async () => {
@@ -83,13 +83,15 @@ export function TreatmentsSection() {
     setEditingTreatment(undefined);
   };
 
-  const filtered = treatments.filter(treatment => {
-    const matchSearch = treatment.product.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      (treatment.notes || '').toLowerCase().includes(searchQuery.toLowerCase());
-    const matchType = typeFilter ? treatment.type === typeFilter : true;
-    const matchEffective = effectiveFilter ? String(treatment.effective) === effectiveFilter : true;
-    return matchSearch && matchType && matchEffective;
-  });
+  const filtered = treatments
+    .filter(treatment => {
+      const matchSearch = treatment.product.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        (treatment.notes || '').toLowerCase().includes(searchQuery.toLowerCase());
+      const matchType = typeFilter ? treatment.type === typeFilter : true;
+      const matchStatus = statusFilter ? String(treatment.effective) === statusFilter : true;
+      return matchSearch && matchType && matchStatus;
+    })
+    .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()); // сортировка по дате обработки
 
   if (loading) return <div className="text-center py-8">Загрузка...</div>;
 
@@ -98,7 +100,7 @@ export function TreatmentsSection() {
       <div className="flex justify-between items-center">
         <h2 className="text-2xl font-bold">Обработки ({filtered.length})</h2>
         <Button onClick={() => setShowForm(true)}>
-          Новая обработка
+          <Plus className="mr-2 h-4 w-4" /> Новая обработка
         </Button>
       </div>
 
@@ -117,8 +119,8 @@ export function TreatmentsSection() {
         onSearchChange={setSearchQuery}
         typeFilter={typeFilter}
         onTypeFilterChange={setTypeFilter}
-        effectiveFilter={effectiveFilter}
-        onEffectiveFilterChange={setEffectiveFilter}
+        statusFilter={statusFilter}
+        onStatusFilterChange={setStatusFilter}
       />
 
       <TreatmentList

@@ -1,21 +1,53 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import Image from 'next/image';
 import { useBeeData } from '@/hooks/useBeeData';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
-import { 
-  MapPin, LayoutDashboard, AlertTriangle 
+import {
+  MapPin, LayoutDashboard, AlertTriangle
 } from 'lucide-react';
-import { 
-  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, PieChart, Pie, Cell 
+import {
+  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, PieChart, Pie, Cell
 } from 'recharts';
+
+// Компонент выбора года (можно вынести в отдельный файл)
+function YearSelect({ value, onChange }: { value: string; onChange: (val: string) => void }) {
+  const currentYear = new Date().getFullYear();
+  const years = Array.from({ length: 11 }, (_, i) => currentYear - i);
+
+  return (
+    <select
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      className="h-10 rounded-md border border-gray-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+    >
+      <option value="">Все сезоны</option>
+      {years.map((year) => (
+        <option key={year} value={year}>
+          {year}
+        </option>
+      ))}
+    </select>
+  );
+}
 
 export function DashboardSection() {
   const { apiaries, hives, colonies, inspections, harvests, treatments, loading } = useBeeData();
+  const [selectedYear, setSelectedYear] = useState<string>('');
 
   const stats = useMemo(() => {
+    // Фильтруем медосбор по году
+    const filteredHarvests = selectedYear
+      ? harvests.filter(h => new Date(h.date).getFullYear() === parseInt(selectedYear))
+      : harvests;
+
+    // Фильтруем обработки по году
+    const filteredTreatments = selectedYear
+      ? treatments.filter(t => new Date(t.date).getFullYear() === parseInt(selectedYear))
+      : treatments;
+
     const totalApiaries = apiaries.length;
     const totalHives = hives.length;
     const totalColonies = colonies.length;
@@ -28,27 +60,30 @@ export function DashboardSection() {
       return diff <= 30;
     }).length;
 
-    const totalHarvest = harvests.reduce((sum, h) => sum + h.amount, 0);
-    const harvestByType = harvests.reduce((acc, h) => {
+    // Статистика медосбора (только за выбранный год)
+    const totalHarvest = filteredHarvests.reduce((sum, h) => sum + h.amount, 0);
+    const harvestByType = filteredHarvests.reduce((acc, h) => {
       acc[h.type] = (acc[h.type] || 0) + h.amount;
       return acc;
     }, {} as Record<string, number>);
     const harvestData = Object.entries(harvestByType).map(([type, amount]) => ({ type, amount }));
 
-    const totalTreatments = treatments.length;
-    const treatmentsByType = treatments.reduce((acc, t) => {
+    // Статистика обработок (только за выбранный год)
+    const totalTreatments = filteredTreatments.length;
+    const treatmentsByType = filteredTreatments.reduce((acc, t) => {
       acc[t.type] = (acc[t.type] || 0) + 1;
       return acc;
     }, {} as Record<string, number>);
     const treatmentData = Object.entries(treatmentsByType).map(([type, count]) => ({ type, count }));
 
-    // Предупреждения
+    // Предупреждения (оставляем без изменений)
     const warnings = [];
     const coloniesWithoutQueen = colonies.filter(c => c.strength === 'без матки');
     if (coloniesWithoutQueen.length > 0) {
       warnings.push(`${coloniesWithoutQueen.length} семей без матки`);
     }
     const hivesWithoutInspection = hives.filter(hive => {
+      if (hive.status !== 'активный') return false;
       const lastInspection = inspections
         .filter(i => i.hiveId === hive.id)
         .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())[0];
@@ -77,8 +112,10 @@ export function DashboardSection() {
       totalTreatments,
       treatmentData,
       warnings,
+      // добавим для отображения выбранного года в подписи
+      selectedYearLabel: selectedYear || 'все сезоны',
     };
-  }, [apiaries, hives, colonies, inspections, harvests, treatments]);
+  }, [apiaries, hives, colonies, inspections, harvests, treatments, selectedYear]);
 
   if (loading) {
     return (
@@ -93,6 +130,15 @@ export function DashboardSection() {
 
   return (
     <div className="space-y-6">
+      {/* Заголовок с выбором года */}
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <h2 className="text-2xl font-bold">Статистика</h2>
+        <div className="flex items-center gap-2">
+          <span className="text-sm text-gray-500">Сезон:</span>
+          <YearSelect value={selectedYear} onChange={setSelectedYear} />
+        </div>
+      </div>
+
       {/* Карточки */}
       <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
         <Card>
@@ -177,6 +223,7 @@ export function DashboardSection() {
               <div>
                 <div className="text-sm text-gray-500">Мёд (всего)</div>
                 <div className="text-2xl font-bold">{stats.totalHarvest.toFixed(1)} кг</div>
+                <div className="text-xs text-gray-400">{stats.selectedYearLabel}</div>
               </div>
               <Image
                 src="/honey.svg"
@@ -198,6 +245,7 @@ export function DashboardSection() {
               <div>
                 <div className="text-sm text-gray-500">Обработки</div>
                 <div className="text-2xl font-bold">{stats.totalTreatments}</div>
+                <div className="text-xs text-gray-400">{stats.selectedYearLabel}</div>
               </div>
               <Image
                 src="/tablet.svg"
@@ -237,6 +285,7 @@ export function DashboardSection() {
         <Card>
           <CardHeader>
             <CardTitle className="text-lg">Медосбор по типам</CardTitle>
+            <p className="text-sm text-gray-500">{stats.selectedYearLabel}</p>
           </CardHeader>
           <CardContent>
             {stats.harvestData.length > 0 ? (
@@ -250,7 +299,7 @@ export function DashboardSection() {
                 </BarChart>
               </ResponsiveContainer>
             ) : (
-              <div className="text-center text-gray-400 py-8">Нет данных о медосборе</div>
+              <div className="text-center text-gray-400 py-8">Нет данных о медосборе за выбранный сезон</div>
             )}
           </CardContent>
         </Card>
@@ -259,6 +308,7 @@ export function DashboardSection() {
         <Card>
           <CardHeader>
             <CardTitle className="text-lg">Обработки по типам</CardTitle>
+            <p className="text-sm text-gray-500">{stats.selectedYearLabel}</p>
           </CardHeader>
           <CardContent>
             {stats.treatmentData.length > 0 ? (
@@ -281,7 +331,7 @@ export function DashboardSection() {
                 </PieChart>
               </ResponsiveContainer>
             ) : (
-              <div className="text-center text-gray-400 py-8">Нет данных об обработках</div>
+              <div className="text-center text-gray-400 py-8">Нет данных об обработках за выбранный сезон</div>
             )}
           </CardContent>
         </Card>

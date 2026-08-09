@@ -4,13 +4,13 @@ import { useState } from 'react';
 import Image from 'next/image';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { MapPin, LayoutDashboard } from 'lucide-react';
-import { ApiariesSection } from '@/components/sections/ApiariesSection';
-import { HivesSection } from '@/components/sections/HivesSection';
-import { ColoniesSection } from '@/components/sections/ColoniesSection';
-import { InspectionsSection } from '@/components/sections/InspectionsSection';
-import { HarvestsSection } from '@/components/sections/HarvestsSection';
-import { TreatmentsSection } from '@/components/sections/TreatmentsSection';
-import { DashboardSection } from '@/components/sections/DashboardSection';
+import { ApiariesSection } from '@/components/sections/apiaries-section';
+import { HivesSection } from '@/components/sections/hives-section';
+import { ColoniesSection } from '@/components/sections/colonies-section';
+import { InspectionsSection } from '@/components/sections/inspections-section';
+import { HarvestsSection } from '@/components/sections/harvests-section';
+import { TreatmentsSection } from '@/components/sections/treatments-section';
+import { DashboardSection } from '@/components/sections/dashboard-section';
 
 export default function Home() {
   const [activeTab, setActiveTab] = useState('dashboard');

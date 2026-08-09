@@ -6,7 +6,7 @@ import { Treatment, Colony, Hive } from '@/types';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
-import { Edit2, Trash2, Home, CheckCircle, XCircle, Syringe, AlertCircle } from 'lucide-react';
+import { Edit2, Trash2, CheckCircle, XCircle, Syringe, AlertCircle, Clock } from 'lucide-react';
 
 interface TreatmentListProps {
   treatments: Treatment[];
@@ -86,18 +86,8 @@ export function TreatmentList({ treatments, colonies, hives, onEdit, onDelete }:
                       year: 'numeric',
                     })}
                   </h3>
-                  <div className="flex items-center gap-2 text-sm text-gray-500 mt-1">
-                    <Image
-                      src="/hive.svg"
-                      alt="Улей"
-                      width={14}
-                      height={14}
-                      className="h-3.5 w-3.5"
-                      style={{
-                        filter: 'invert(40%) sepia(0%) saturate(0%) brightness(90%) contrast(90%)'
-                      }}
-                    />
-                    Улей: {getHiveNumber(treatment.colonyId)}
+                  <div className="flex items-center gap-2 text-sm mt-1">
+                    Улей: <span className="font-bold text-gray-700">{getHiveNumber(treatment.colonyId)}</span>
                   </div>
                 </div>
                 <div className="flex gap-1">
@@ -120,34 +110,39 @@ export function TreatmentList({ treatments, colonies, hives, onEdit, onDelete }:
                 </div>
               </div>
 
+              {/* Примечание — сразу после улья */}
+              {treatment.notes && (
+                <div className="mt-3 flex items-start gap-1 text-sm text-gray-600 bg-gray-50 p-2 rounded-lg">
+                  <AlertCircle className="h-3.5 w-3.5 text-gray-400 mt-0.5 flex-shrink-0" />
+                  <span>{treatment.notes}</span>
+                </div>
+              )}
+
+              {/* Основная информация */}
               <div className="mt-3 space-y-1.5">
+                {/* Строка: тип + статус */}
                 <div className="flex flex-wrap items-center gap-3 text-sm">
                   <span className={`inline-flex items-center gap-1 ${typeColors[treatment.type] || 'text-gray-500'}`}>
                     <Syringe className="h-3.5 w-3.5" />
                     {typeLabels[treatment.type] || treatment.type}
                   </span>
-                  <span className="inline-flex items-center gap-1">
+                  <span className={`inline-flex items-center gap-1 ${treatment.effective ? 'text-green-600' : 'text-yellow-600'}`}>
                     {treatment.effective ? (
-                      <CheckCircle className="h-3.5 w-3.5 text-green-600" />
+                      <CheckCircle className="h-3.5 w-3.5" />
                     ) : (
-                      <XCircle className="h-3.5 w-3.5 text-red-600" />
+                      <Clock className="h-3.5 w-3.5" />
                     )}
-                    {treatment.product}
+                    {treatment.effective ? 'Выполнена' : 'Ожидается'}
                   </span>
                 </div>
 
-                {treatment.dosage && (
-                  <div className="text-sm text-gray-600">
-                    Дозировка: {treatment.dosage}
-                  </div>
-                )}
-
-                {treatment.notes && (
-                  <div className="flex items-start gap-1 text-sm text-gray-600 bg-gray-50 p-2 rounded-lg">
-                    <AlertCircle className="h-3.5 w-3.5 text-gray-400 mt-0.5 flex-shrink-0" />
-                    <span>{treatment.notes}</span>
-                  </div>
-                )}
+                {/* Строка: препарат + дозировка */}
+                <div className="flex flex-wrap items-center gap-2 text-sm">
+                  <span className="font-medium text-gray-800">{treatment.product}</span>
+                  {treatment.dosage && (
+                    <span className="text-gray-500">| Дозировка: {treatment.dosage}</span>
+                  )}
+                </div>
               </div>
             </CardContent>
           </Card>

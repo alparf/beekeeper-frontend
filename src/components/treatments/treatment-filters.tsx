@@ -8,8 +8,8 @@ interface TreatmentFiltersProps {
   onSearchChange: (query: string) => void;
   typeFilter: string;
   onTypeFilterChange: (type: string) => void;
-  effectiveFilter: string;
-  onEffectiveFilterChange: (filter: string) => void;
+  statusFilter: string;
+  onStatusFilterChange: (status: string) => void;
 }
 
 const typeOptions = [
@@ -21,10 +21,10 @@ const typeOptions = [
   { value: 'другое', label: 'Другое' },
 ];
 
-const effectiveOptions = [
-  { value: '', label: 'Все' },
-  { value: 'true', label: 'Эффективные' },
-  { value: 'false', label: 'Неэффективные' },
+const statusOptions = [
+  { value: '', label: 'Все статусы' },
+  { value: 'true', label: 'Выполнена' },
+  { value: 'false', label: 'Ожидается' },
 ];
 
 export function TreatmentFilters({
@@ -32,8 +32,8 @@ export function TreatmentFilters({
   onSearchChange,
   typeFilter,
   onTypeFilterChange,
-  effectiveFilter,
-  onEffectiveFilterChange,
+  statusFilter,
+  onStatusFilterChange,
 }: TreatmentFiltersProps) {
   return (
     <div className="bg-white p-4 rounded-lg border border-gray-200 space-y-4">
@@ -63,15 +63,15 @@ export function TreatmentFilters({
         </div>
 
         <div>
-          <Label htmlFor="effective">Эффективность</Label>
+          <Label htmlFor="status">Статус</Label>
           <select
-            id="effective"
-            value={effectiveFilter}
-            onChange={(e) => onEffectiveFilterChange(e.target.value)}
+            id="status"
+            value={statusFilter}
+            onChange={(e) => onStatusFilterChange(e.target.value)}
             className="w-full h-10 rounded-md border border-gray-300 bg-white px-3 py-2 text-sm"
           >
-            {effectiveOptions.map((e) => (
-              <option key={e.value} value={e.value}>{e.label}</option>
+            {statusOptions.map((s) => (
+              <option key={s.value} value={s.value}>{s.label}</option>
             ))}
           </select>
         </div>

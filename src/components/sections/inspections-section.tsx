@@ -16,7 +16,7 @@ export function InspectionsSection() {
   const [showForm, setShowForm] = useState(false);
   const [editingInspection, setEditingInspection] = useState<Inspection | undefined>(undefined);
   const [searchQuery, setSearchQuery] = useState('');
-  const [hiveFilter, setHiveFilter] = useState('');
+  const [hiveTypeFilter, setHiveTypeFilter] = useState('');
   const [behaviorFilter, setBehaviorFilter] = useState('');
   const { getBaseUrl } = useApi();
 
@@ -24,12 +24,7 @@ export function InspectionsSection() {
     try {
       setLoading(true);
       const [inspectionsRes, hivesRes] = await Promise.all([
-        fetch(`${getBaseUrl()}/inspections`, {
-          cache: 'no-store',
-          headers: {
-            'Cache-Control': 'no-cache',
-          },
-        }),
+        fetch(`${getBaseUrl()}/inspections`),
         fetch(`${getBaseUrl()}/hives`),
       ]);
       const inspectionsData = await inspectionsRes.json();
@@ -37,7 +32,7 @@ export function InspectionsSection() {
       setInspections(inspectionsData);
       setHives(hivesData);
     } catch (error) {
-      console.error('Error fetching data:', error);
+      console.error(error);
     } finally {
       setLoading(false);
     }
@@ -48,66 +43,30 @@ export function InspectionsSection() {
   }, []);
 
   const handleAdd = async (data: Omit<Inspection, 'id' | 'createdAt' | 'updatedAt'>) => {
-    try {
-      const response = await fetch(`${getBaseUrl()}/inspections`, {
-        method: 'POST',
-        headers: { 
-          'Content-Type': 'application/json',
-          'Cache-Control': 'no-cache',
-        },
-        body: JSON.stringify(data),
-      });
-      if (!response.ok) {
-        throw new Error('Failed to add inspection');
-      }
-      setShowForm(false);
-      await fetchData();
-    } catch (error) {
-      console.error('Error adding inspection:', error);
-      alert('Ошибка при добавлении осмотра');
-    }
+    await fetch(`${getBaseUrl()}/inspections`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    });
+    setShowForm(false);
+    fetchData();
   };
 
   const handleUpdate = async (data: Omit<Inspection, 'id' | 'createdAt' | 'updatedAt'>) => {
     if (!editingInspection) return;
-    try {
-      const response = await fetch(`${getBaseUrl()}/inspections/${editingInspection.id}`, {
-        method: 'PUT',
-        headers: { 
-          'Content-Type': 'application/json',
-          'Cache-Control': 'no-cache',
-        },
-        body: JSON.stringify(data),
-      });
-      if (!response.ok) {
-        throw new Error('Failed to update inspection');
-      }
-      const updated = await response.json();
-      setInspections(prev => prev.map(insp => 
-        insp.id === editingInspection.id ? { ...insp, ...updated } : insp
-      ));
-      setEditingInspection(undefined);
-      setShowForm(false);
-      await fetchData();
-    } catch (error) {
-      console.error('Error updating inspection:', error);
-      alert('Ошибка при обновлении осмотра');
-    }
+    await fetch(`${getBaseUrl()}/inspections/${editingInspection.id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    });
+    setEditingInspection(undefined);
+    setShowForm(false);
+    fetchData();
   };
 
   const handleDelete = async (id: number) => {
-    try {
-      const response = await fetch(`${getBaseUrl()}/inspections/${id}`, {
-        method: 'DELETE',
-      });
-      if (!response.ok) {
-        throw new Error('Failed to delete inspection');
-      }
-      await fetchData();
-    } catch (error) {
-      console.error('Error deleting inspection:', error);
-      alert('Ошибка при удалении осмотра');
-    }
+    await fetch(`${getBaseUrl()}/inspections/${id}`, { method: 'DELETE' });
+    fetchData();
   };
 
   const handleEdit = (inspection: Inspection) => {
@@ -120,14 +79,16 @@ export function InspectionsSection() {
     setEditingInspection(undefined);
   };
 
-  const filtered = inspections.filter(inspection => {
-    const hive = hives.find(h => h.id === inspection.hiveId);
-    const matchSearch = (hive?.number || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
-      (inspection.notes || '').toLowerCase().includes(searchQuery.toLowerCase());
-    const matchHive = hiveFilter ? inspection.hiveId === parseInt(hiveFilter) : true;
-    const matchBehavior = behaviorFilter ? inspection.behavior === behaviorFilter : true;
-    return matchSearch && matchHive && matchBehavior;
-  });
+  const filtered = inspections
+    .filter(inspection => {
+      const hive = hives.find(h => h.id === inspection.hiveId);
+      const matchSearch = (hive?.number || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+        (inspection.notes || '').toLowerCase().includes(searchQuery.toLowerCase());
+      const matchHiveType = hiveTypeFilter ? hive?.type === hiveTypeFilter : true;
+      const matchBehavior = behaviorFilter ? inspection.behavior === behaviorFilter : true;
+      return matchSearch && matchHiveType && matchBehavior;
+    })
+    .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
 
   if (loading) return <div className="text-center py-8">Загрузка...</div>;
 
@@ -136,7 +97,7 @@ export function InspectionsSection() {
       <div className="flex justify-between items-center">
         <h2 className="text-2xl font-bold">Осмотры ({filtered.length})</h2>
         <Button onClick={() => setShowForm(true)}>
-          Новый осмотр
+          <Plus className="mr-2 h-4 w-4" /> Новый осмотр
         </Button>
       </div>
 
@@ -150,11 +111,10 @@ export function InspectionsSection() {
       )}
 
       <InspectionFilters
-        hives={hives}
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
-        hiveFilter={hiveFilter}
-        onHiveFilterChange={setHiveFilter}
+        hiveTypeFilter={hiveTypeFilter}
+        onHiveTypeFilterChange={setHiveTypeFilter}
         behaviorFilter={behaviorFilter}
         onBehaviorFilterChange={setBehaviorFilter}
       />
