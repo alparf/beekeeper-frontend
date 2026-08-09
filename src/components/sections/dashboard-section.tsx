@@ -6,13 +6,14 @@ import { useBeeData } from '@/hooks/useBeeData';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
-  MapPin, LayoutDashboard, AlertTriangle
+  MapPin, LayoutDashboard, AlertTriangle, Users,
+  CheckCircle, XCircle, PieChart as PieChartIcon
 } from 'lucide-react';
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, PieChart, Pie, Cell
 } from 'recharts';
 
-// Компонент выбора года (можно вынести в отдельный файл)
+// Компонент выбора года (для медосбора)
 function YearSelect({ value, onChange }: { value: string; onChange: (val: string) => void }) {
   const currentYear = new Date().getFullYear();
   const years = Array.from({ length: 11 }, (_, i) => currentYear - i);
@@ -33,8 +34,24 @@ function YearSelect({ value, onChange }: { value: string; onChange: (val: string
   );
 }
 
+// Цвета для диаграмм
+const COLORS = {
+  'сильная': '#22c55e',
+  'средняя': '#eab308',
+  'слабая': '#f97316',
+  'без матки': '#ef4444',
+};
+
+const BREED_COLORS = {
+  'карпатка': '#8b5cf6',
+  'среднерусская': '#3b82f6',
+  'итальянская': '#f59e0b',
+  'бакфаст': '#06b6d4',
+  'другая': '#6b7280',
+};
+
 export function DashboardSection() {
-  const { apiaries, hives, colonies, inspections, harvests, treatments, loading } = useBeeData();
+  const { apiaries, hives, colonies, inspections, harvests, loading } = useBeeData();
   const [selectedYear, setSelectedYear] = useState<string>('');
 
   const stats = useMemo(() => {
@@ -43,16 +60,33 @@ export function DashboardSection() {
       ? harvests.filter(h => new Date(h.date).getFullYear() === parseInt(selectedYear))
       : harvests;
 
-    // Фильтруем обработки по году
-    const filteredTreatments = selectedYear
-      ? treatments.filter(t => new Date(t.date).getFullYear() === parseInt(selectedYear))
-      : treatments;
-
     const totalApiaries = apiaries.length;
     const totalHives = hives.length;
     const totalColonies = colonies.length;
     const activeColonies = colonies.filter(c => c.isActive).length;
     const inactiveColonies = totalColonies - activeColonies;
+    const coloniesWithoutQueen = colonies.filter(c => c.strength === 'без матки').length;
+    const weakColonies = colonies.filter(c => c.strength === 'слабая').length;
+
+    // Статистика по семьям: сила
+    const strengthCount = colonies.reduce((acc, c) => {
+      acc[c.strength] = (acc[c.strength] || 0) + 1;
+      return acc;
+    }, {} as Record<string, number>);
+    const strengthData = Object.entries(strengthCount).map(([name, value]) => ({
+      name,
+      value,
+    }));
+
+    // Статистика по породам
+    const breedCount = colonies.reduce((acc, c) => {
+      acc[c.breed] = (acc[c.breed] || 0) + 1;
+      return acc;
+    }, {} as Record<string, number>);
+    const breedData = Object.entries(breedCount).map(([name, value]) => ({
+      name,
+      value,
+    }));
 
     const totalInspections = inspections.length;
     const inspectionsLast30Days = inspections.filter(i => {
@@ -60,7 +94,7 @@ export function DashboardSection() {
       return diff <= 30;
     }).length;
 
-    // Статистика медосбора (только за выбранный год)
+    // Статистика медосбора
     const totalHarvest = filteredHarvests.reduce((sum, h) => sum + h.amount, 0);
     const harvestByType = filteredHarvests.reduce((acc, h) => {
       acc[h.type] = (acc[h.type] || 0) + h.amount;
@@ -68,19 +102,10 @@ export function DashboardSection() {
     }, {} as Record<string, number>);
     const harvestData = Object.entries(harvestByType).map(([type, amount]) => ({ type, amount }));
 
-    // Статистика обработок (только за выбранный год)
-    const totalTreatments = filteredTreatments.length;
-    const treatmentsByType = filteredTreatments.reduce((acc, t) => {
-      acc[t.type] = (acc[t.type] || 0) + 1;
-      return acc;
-    }, {} as Record<string, number>);
-    const treatmentData = Object.entries(treatmentsByType).map(([type, count]) => ({ type, count }));
-
-    // Предупреждения (оставляем без изменений)
+    // Предупреждения
     const warnings = [];
-    const coloniesWithoutQueen = colonies.filter(c => c.strength === 'без матки');
-    if (coloniesWithoutQueen.length > 0) {
-      warnings.push(`${coloniesWithoutQueen.length} семей без матки`);
+    if (coloniesWithoutQueen > 0) {
+      warnings.push(`${coloniesWithoutQueen} семей без матки`);
     }
     const hivesWithoutInspection = hives.filter(hive => {
       if (hive.status !== 'активный') return false;
@@ -94,9 +119,8 @@ export function DashboardSection() {
     if (hivesWithoutInspection.length > 0) {
       warnings.push(`${hivesWithoutInspection.length} ульев не осмотрены более 30 дней`);
     }
-    const weakColonies = colonies.filter(c => c.strength === 'слабая');
-    if (weakColonies.length > 0) {
-      warnings.push(`${weakColonies.length} слабых семей`);
+    if (weakColonies > 0) {
+      warnings.push(`${weakColonies} слабых семей`);
     }
 
     return {
@@ -105,17 +129,18 @@ export function DashboardSection() {
       totalColonies,
       activeColonies,
       inactiveColonies,
+      coloniesWithoutQueen,
+      weakColonies,
+      strengthData,
+      breedData,
       totalInspections,
       inspectionsLast30Days,
       totalHarvest,
       harvestData,
-      totalTreatments,
-      treatmentData,
       warnings,
-      // добавим для отображения выбранного года в подписи
       selectedYearLabel: selectedYear || 'все сезоны',
     };
-  }, [apiaries, hives, colonies, inspections, harvests, treatments, selectedYear]);
+  }, [apiaries, hives, colonies, inspections, harvests, selectedYear]);
 
   if (loading) {
     return (
@@ -180,17 +205,9 @@ export function DashboardSection() {
               <div>
                 <div className="text-sm text-gray-500">Семьи</div>
                 <div className="text-2xl font-bold">{stats.totalColonies}</div>
+                <div className="text-xs text-gray-400">активных: {stats.activeColonies}</div>
               </div>
-              <Image
-                src="/bee.svg"
-                alt="Семьи"
-                width={32}
-                height={32}
-                className="h-8 w-8 opacity-60"
-                style={{
-                  filter: 'invert(40%) sepia(0%) saturate(0%) brightness(90%) contrast(90%)'
-                }}
-              />
+              <Users className="h-8 w-8 text-gray-400" />
             </div>
           </CardContent>
         </Card>
@@ -238,25 +255,18 @@ export function DashboardSection() {
             </div>
           </CardContent>
         </Card>
-        
+
         <Card>
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div>
-                <div className="text-sm text-gray-500">Обработки</div>
-                <div className="text-2xl font-bold">{stats.totalTreatments}</div>
-                <div className="text-xs text-gray-400">{stats.selectedYearLabel}</div>
+                <div className="text-sm text-gray-500">Активные семьи</div>
+                <div className="text-2xl font-bold">{stats.activeColonies}</div>
+                <div className="text-xs text-gray-400">
+                  {stats.inactiveColonies > 0 ? `${stats.inactiveColonies} неактивных` : 'все активны'}
+                </div>
               </div>
-              <Image
-                src="/tablet.svg"
-                alt="Обработки"
-                width={32}
-                height={32}
-                className="h-8 w-8 opacity-60"
-                style={{
-                  filter: 'invert(40%) sepia(0%) saturate(0%) brightness(90%) contrast(90%)'
-                }}
-              />
+              <CheckCircle className="h-8 w-8 text-gray-400" />
             </div>
           </CardContent>
         </Card>
@@ -304,35 +314,102 @@ export function DashboardSection() {
           </CardContent>
         </Card>
 
-        {/* Обработки по типам */}
+        {/* Распределение семей по силе */}
         <Card>
           <CardHeader>
-            <CardTitle className="text-lg">Обработки по типам</CardTitle>
-            <p className="text-sm text-gray-500">{stats.selectedYearLabel}</p>
+            <CardTitle className="text-lg">Распределение семей по силе</CardTitle>
+            <p className="text-sm text-gray-500">Всего: {stats.totalColonies} семей</p>
           </CardHeader>
           <CardContent>
-            {stats.treatmentData.length > 0 ? (
+            {stats.strengthData.length > 0 ? (
               <ResponsiveContainer width="100%" height={250}>
                 <PieChart>
                   <Pie
-                    data={stats.treatmentData}
-                    dataKey="count"
-                    nameKey="type"
+                    data={stats.strengthData}
+                    dataKey="value"
+                    nameKey="name"
                     cx="50%"
                     cy="50%"
                     outerRadius={80}
-                    label
+                    label={({ name, percent }) => {
+                      if (percent === undefined) return name;
+                      return `${name} ${(percent * 100).toFixed(0)}%`;
+                    }}
                   >
-                    {stats.treatmentData.map((_, index) => (
-                      <Cell key={`cell-${index}`} fill={['#3b82f6', '#ef4444', '#8b5cf6', '#22c55e', '#eab308'][index % 5]} />
+                    {stats.strengthData.map((entry) => (
+                      <Cell 
+                        key={`cell-${entry.name}`} 
+                        fill={COLORS[entry.name as keyof typeof COLORS] || '#6b7280'} 
+                      />
                     ))}
                   </Pie>
                   <Tooltip />
                 </PieChart>
               </ResponsiveContainer>
             ) : (
-              <div className="text-center text-gray-400 py-8">Нет данных об обработках за выбранный сезон</div>
+              <div className="text-center text-gray-400 py-8">Нет данных о семьях</div>
             )}
+          </CardContent>
+        </Card>
+
+        {/* Породы семей */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-lg">Породы семей</CardTitle>
+            <p className="text-sm text-gray-500">Всего: {stats.totalColonies} семей</p>
+          </CardHeader>
+          <CardContent>
+            {stats.breedData.length > 0 ? (
+              <ResponsiveContainer width="100%" height={250}>
+                <BarChart data={stats.breedData}>
+                  <CartesianGrid strokeDasharray="3 3" />
+                  <XAxis dataKey="name" />
+                  <YAxis />
+                  <Tooltip />
+                  <Bar dataKey="value" fill="#8b5cf6">
+                    {stats.breedData.map((entry) => (
+                      <Cell 
+                        key={`cell-${entry.name}`} 
+                        fill={BREED_COLORS[entry.name as keyof typeof BREED_COLORS] || '#6b7280'} 
+                      />
+                    ))}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            ) : (
+              <div className="text-center text-gray-400 py-8">Нет данных о породах</div>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Сводка по семьям */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-lg">Сводка по семьям</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-2">
+              <div className="flex justify-between text-sm">
+                <span className="text-gray-600">Всего семей:</span>
+                <span className="font-semibold">{stats.totalColonies}</span>
+              </div>
+              <div className="flex justify-between text-sm">
+                <span className="text-gray-600">Активных:</span>
+                <span className="font-semibold text-green-600">{stats.activeColonies}</span>
+              </div>
+              <div className="flex justify-between text-sm">
+                <span className="text-gray-600">Неактивных:</span>
+                <span className="font-semibold text-red-600">{stats.inactiveColonies}</span>
+              </div>
+              <div className="flex justify-between text-sm">
+                <span className="text-gray-600">Без матки:</span>
+                <span className="font-semibold text-red-600">{stats.coloniesWithoutQueen}</span>
+              </div>
+              <div className="flex justify-between text-sm">
+                <span className="text-gray-600">Слабых:</span>
+                <span className="font-semibold text-orange-600">{stats.weakColonies}</span>
+              </div>
+            </div>
           </CardContent>
         </Card>
       </div>
