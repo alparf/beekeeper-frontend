@@ -6,7 +6,7 @@ import { Colony, Hive } from '@/types';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
-import { Edit2, Trash2, Calendar, AlertCircle, CheckCircle, XCircle, Dna } from 'lucide-react';
+import { Edit2, Trash2, Calendar, AlertCircle, CheckCircle, XCircle, Dna, Crown } from 'lucide-react';
 
 interface ColonyListProps {
   colonies: Colony[];
@@ -53,6 +53,20 @@ export function ColonyList({ colonies, hives, onEdit, onDelete }: ColonyListProp
     return hive?.number || 'Неизвестный улей';
   };
 
+  // Функция для вычисления возраста матки
+  const getQueenAge = (birthDate: Date | string | null | undefined) => {
+    if (!birthDate) return null;
+    const birth = new Date(birthDate);
+    const now = new Date();
+    let years = now.getFullYear() - birth.getFullYear();
+    let months = now.getMonth() - birth.getMonth();
+    if (months < 0) {
+      years--;
+      months += 12;
+    }
+    return { years, months };
+  };
+
   if (colonies.length === 0) {
     return (
       <div className="text-center py-12 text-gray-500 border-2 border-dashed rounded-lg">
@@ -74,79 +88,95 @@ export function ColonyList({ colonies, hives, onEdit, onDelete }: ColonyListProp
 
   return (
     <>
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-        {colonies.map((colony) => (
-          <Card key={colony.id}>
-            <CardContent className="p-4">
-              <div className="flex justify-between items-start">
-                <div className="flex-1">
-                  <h3 className="font-semibold text-lg flex items-center gap-2">
-                    <Image
-                      src="/bee.svg"
-                      alt="Пчела"
-                      width={20}
-                      height={20}
-                      className="h-5 w-5"
-                      style={{
-                        filter: 'brightness(0) saturate(100%) invert(35%) sepia(60%) saturate(500%) hue-rotate(20deg) brightness(85%) contrast(90%)'
-                      }}
-                    />
-                    {getHiveNumber(colony.hiveId)}
-                  </h3>
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-5">
+        {colonies.map((colony) => {
+          const queenAge = getQueenAge(colony.queenBirthDate);
+          return (
+            <Card key={colony.id}>
+              <CardContent className="p-3">
+                <div className="flex justify-between items-start">
+                  <div className="flex-1">
+                    <h3 className="font-semibold text-lg flex items-center gap-2">
+                      <Image
+                        src="/bee.svg"
+                        alt="Пчела"
+                        width={20}
+                        height={20}
+                        className="h-5 w-5"
+                        style={{
+                          filter: 'brightness(0) saturate(100%) invert(35%) sepia(60%) saturate(500%) hue-rotate(20deg) brightness(85%) contrast(90%)'
+                        }}
+                      />
+                      {getHiveNumber(colony.hiveId)}
+                    </h3>
+                  </div>
+                  <div className="flex gap-1">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="h-8 w-8 p-0"
+                      onClick={() => onEdit(colony)}
+                    >
+                      <Edit2 className="h-4 w-4" />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="h-8 w-8 p-0 text-red-600"
+                      onClick={() => setDeleteConfirm({ open: true, id: colony.id })}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </div>
                 </div>
-                <div className="flex gap-1">
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="h-8 w-8 p-0"
-                    onClick={() => onEdit(colony)}
-                  >
-                    <Edit2 className="h-4 w-4" />
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="h-8 w-8 p-0 text-red-600"
-                    onClick={() => setDeleteConfirm({ open: true, id: colony.id })}
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
-                </div>
-              </div>
 
-              <div className="mt-3 space-y-1.5">
-                <div className="flex flex-wrap items-center gap-3 text-sm">
-                  <span className={`inline-flex items-center gap-1 ${strengthColors[colony.strength] || 'text-gray-500'}`}>
-                    <AlertCircle className="h-3.5 w-3.5" />
-                    {strengthLabels[colony.strength] || colony.strength}
-                  </span>
-                  <span className={`inline-flex items-center gap-1 ${breedColors[colony.breed] || 'text-gray-500'}`}>
-                    <Dna className="h-3.5 w-3.5" />
-                    {breedLabels[colony.breed] || colony.breed}
-                  </span>
-                  {colony.isActive ? (
-                    <span className="inline-flex items-center gap-1 text-green-600">
-                      <CheckCircle className="h-3.5 w-3.5" />
-                      Активна
+                <div className="mt-3 space-y-1.5">
+                  <div className="flex flex-wrap items-center gap-3 text-sm">
+                    <span className={`inline-flex items-center gap-1 ${strengthColors[colony.strength] || 'text-gray-500'}`}>
+                      <AlertCircle className="h-3.5 w-3.5" />
+                      {strengthLabels[colony.strength] || colony.strength}
                     </span>
-                  ) : (
-                    <span className="inline-flex items-center gap-1 text-gray-400">
-                      <XCircle className="h-3.5 w-3.5" />
-                      Неактивна
+                    <span className={`inline-flex items-center gap-1 ${breedColors[colony.breed] || 'text-gray-500'}`}>
+                      <Dna className="h-3.5 w-3.5" />
+                      {breedLabels[colony.breed] || colony.breed}
                     </span>
+                    {colony.isActive ? (
+                      <span className="inline-flex items-center gap-1 text-green-600">
+                        <CheckCircle className="h-3.5 w-3.5" />
+                        Активна
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 text-gray-400">
+                        <XCircle className="h-3.5 w-3.5" />
+                        Неактивна
+                      </span>
+                    )}
+                  </div>
+
+                  {colony.formedAt && (
+                    <div className="flex items-center gap-1 text-sm text-gray-600">
+                      <Calendar className="h-3.5 w-3.5" />
+                      Сформирована: {new Date(colony.formedAt).toLocaleDateString('ru-RU')}
+                    </div>
+                  )}
+
+                  {/* Возраст матки */}
+                  {queenAge && (
+                    <div className="flex items-center gap-1 text-sm text-gray-600">
+                      <Crown className="h-3.5 w-3.5 text-amber-600" />
+                      Матка: {queenAge.years} г. {queenAge.months} мес.
+                      {colony.queenBirthDate && (
+                        <span className="text-xs text-gray-400 ml-1">
+                          (с {new Date(colony.queenBirthDate).toLocaleDateString('ru-RU')})
+                        </span>
+                      )}
+                    </div>
                   )}
                 </div>
-
-                {colony.formedAt && (
-                  <div className="flex items-center gap-1 text-sm text-gray-600">
-                    <Calendar className="h-3.5 w-3.5" />
-                    Сформирована: {new Date(colony.formedAt).toLocaleDateString('ru-RU')}
-                  </div>
-                )}
-              </div>
-            </CardContent>
-          </Card>
-        ))}
+              </CardContent>
+            </Card>
+          );
+        })}
       </div>
 
       <ConfirmDialog

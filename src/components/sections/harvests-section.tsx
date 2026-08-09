@@ -79,16 +79,18 @@ export function HarvestsSection() {
     setEditingHarvest(undefined);
   };
 
-  const filtered = harvests.filter(harvest => {
-    const hive = hives.find(h => h.id === harvest.hiveId);
-    const matchSearch = (hive?.number || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
-      (harvest.notes || '').toLowerCase().includes(searchQuery.toLowerCase());
-    const matchType = typeFilter ? harvest.type === typeFilter : true;
-    const matchYear = yearFilter
-      ? new Date(harvest.date).getFullYear().toString() === yearFilter
-      : true;
-    return matchSearch && matchType && matchYear;
-  });
+  const filtered = harvests
+    .filter(harvest => {
+      const hive = hives.find(h => h.id === harvest.hiveId);
+      const matchSearch = (hive?.number || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+        (harvest.notes || '').toLowerCase().includes(searchQuery.toLowerCase());
+      const matchYear = yearFilter
+        ? new Date(harvest.date).getFullYear().toString() === yearFilter
+        : true;
+      const matchType = typeFilter ? harvest.type === typeFilter : true;
+      return matchSearch && matchYear && matchType;
+    })
+    .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
 
   if (loading) return <div className="text-center py-8">Загрузка...</div>;
 
@@ -97,7 +99,7 @@ export function HarvestsSection() {
       <div className="flex justify-between items-center">
         <h2 className="text-2xl font-bold">Медосбор ({filtered.length})</h2>
         <Button onClick={() => setShowForm(true)}>
-          <Plus className="mr-2 h-4 w-4" /> Добавить запись
+          <Plus className="mr-2 h-4 w-4" /> Добавить сбор
         </Button>
       </div>
 

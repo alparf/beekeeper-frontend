@@ -91,10 +91,12 @@ export function HiveList({ hives, apiaries, onEdit, onDelete }: HiveListProps) {
 
   return (
     <>
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+      {/* Изменена сетка: 4 колонки на больших экранах */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-5">
         {hives.map((hive) => (
           <Card key={hive.id}>
-            <CardContent className="p-4">
+            {/* Уменьшен отступ внутри карточки с p-4 на p-3 */}
+            <CardContent className="p-3">
               <div className="flex justify-between items-start">
                 <div className="flex-1">
                   <h3 className="font-semibold text-lg flex items-center gap-2">

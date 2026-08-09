@@ -32,6 +32,7 @@ export interface Colony {
   formedAt?: Date | null;
   strength: 'сильная' | 'средняя' | 'слабая' | 'без матки';
   isActive: boolean;
+  queenBirthDate?: Date | string | null;
   hiveId: number;
   hive?: Hive;
   treatments?: Treatment[];
@@ -43,12 +44,11 @@ export interface Inspection {
   id: number;
   date: Date;
   hiveId: number;
-  hive?: Hive;
   queenPresent?: boolean | null;
   broodPresent?: boolean | null;
   honey?: boolean | null;
   pollen?: boolean | null;
-  behavior?: 'спокойное' | 'агрессивное' | 'тревожное' | null;
+  behavior?: string | null;
   pests?: string | null;
   diseases?: string | null;
   notes?: string | null;

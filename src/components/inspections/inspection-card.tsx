@@ -86,7 +86,7 @@ export function InspectionCard({ inspection, hiveNumber, onEdit, onDelete }: Ins
             <InspectionPhoto photoUrl={inspection.photoUrl} compact={true} />
           </div>
 
-          {/* ===== СТАТУСЫ — ТЕПЕРЬ В САМОМ НИЗУ ===== */}
+          {/* ===== СТАТУСЫ ===== */}
           <InspectionStatusIcons inspection={inspection} />
         </div>
       </CardContent>

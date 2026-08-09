@@ -27,7 +27,7 @@ export function InspectionForm({ onSubmit, onCancel, hives, initialData }: Inspe
   const [broodPresent, setBroodPresent] = useState(initialData?.broodPresent ?? false);
   const [honey, setHoney] = useState(initialData?.honey ?? false);
   const [pollen, setPollen] = useState(initialData?.pollen ?? false);
-  const [behavior, setBehavior] = useState<BehaviorType | ''>(initialData?.behavior || '');
+  const [behavior, setBehavior] = useState<string>(initialData?.behavior || '');
   const [pests, setPests] = useState(initialData?.pests || '');
   const [diseases, setDiseases] = useState(initialData?.diseases || '');
   const [notes, setNotes] = useState(initialData?.notes || '');
@@ -41,7 +41,7 @@ export function InspectionForm({ onSubmit, onCancel, hives, initialData }: Inspe
       setBroodPresent(initialData.broodPresent ?? false);
       setHoney(initialData.honey ?? false);
       setPollen(initialData.pollen ?? false);
-      setBehavior((initialData.behavior as BehaviorType) || '');
+      setBehavior(initialData.behavior || '');
       setPests(initialData.pests || '');
       setDiseases(initialData.diseases || '');
       setNotes(initialData.notes || '');
@@ -58,7 +58,7 @@ export function InspectionForm({ onSubmit, onCancel, hives, initialData }: Inspe
       broodPresent: broodPresent || null,
       honey: honey || null,
       pollen: pollen || null,
-      behavior: behavior || null,
+      behavior: (behavior as BehaviorType) || null,
       pests: pests || null,
       diseases: diseases || null,
       notes: notes || null,
@@ -153,7 +153,7 @@ export function InspectionForm({ onSubmit, onCancel, hives, initialData }: Inspe
               <select
                 id="behavior"
                 value={behavior}
-                onChange={(e) => setBehavior(e.target.value as BehaviorType | '')}
+                onChange={(e) => setBehavior(e.target.value)}
                 className="w-full h-10 rounded-md border border-gray-300 bg-white px-3 py-2 text-sm"
               >
                 <option value="">Не указано</option>

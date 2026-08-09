@@ -24,7 +24,12 @@ export function InspectionsSection() {
     try {
       setLoading(true);
       const [inspectionsRes, hivesRes] = await Promise.all([
-        fetch(`${getBaseUrl()}/inspections`),
+        fetch(`${getBaseUrl()}/inspections`, {
+          cache: 'no-store',
+          headers: {
+            'Cache-Control': 'no-cache',
+          },
+        }),
         fetch(`${getBaseUrl()}/hives`),
       ]);
       const inspectionsData = await inspectionsRes.json();
@@ -32,7 +37,7 @@ export function InspectionsSection() {
       setInspections(inspectionsData);
       setHives(hivesData);
     } catch (error) {
-      console.error(error);
+      console.error('Error fetching data:', error);
     } finally {
       setLoading(false);
     }
@@ -43,30 +48,66 @@ export function InspectionsSection() {
   }, []);
 
   const handleAdd = async (data: Omit<Inspection, 'id' | 'createdAt' | 'updatedAt'>) => {
-    await fetch(`${getBaseUrl()}/inspections`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(data),
-    });
-    setShowForm(false);
-    fetchData();
+    try {
+      const response = await fetch(`${getBaseUrl()}/inspections`, {
+        method: 'POST',
+        headers: { 
+          'Content-Type': 'application/json',
+          'Cache-Control': 'no-cache',
+        },
+        body: JSON.stringify(data),
+      });
+      if (!response.ok) {
+        throw new Error('Failed to add inspection');
+      }
+      setShowForm(false);
+      await fetchData();
+    } catch (error) {
+      console.error('Error adding inspection:', error);
+      alert('Ошибка при добавлении осмотра');
+    }
   };
 
   const handleUpdate = async (data: Omit<Inspection, 'id' | 'createdAt' | 'updatedAt'>) => {
     if (!editingInspection) return;
-    await fetch(`${getBaseUrl()}/inspections/${editingInspection.id}`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(data),
-    });
-    setEditingInspection(undefined);
-    setShowForm(false);
-    fetchData();
+    try {
+      const response = await fetch(`${getBaseUrl()}/inspections/${editingInspection.id}`, {
+        method: 'PUT',
+        headers: { 
+          'Content-Type': 'application/json',
+          'Cache-Control': 'no-cache',
+        },
+        body: JSON.stringify(data),
+      });
+      if (!response.ok) {
+        throw new Error('Failed to update inspection');
+      }
+      const updated = await response.json();
+      setInspections(prev => prev.map(insp => 
+        insp.id === editingInspection.id ? { ...insp, ...updated } : insp
+      ));
+      setEditingInspection(undefined);
+      setShowForm(false);
+      await fetchData();
+    } catch (error) {
+      console.error('Error updating inspection:', error);
+      alert('Ошибка при обновлении осмотра');
+    }
   };
 
   const handleDelete = async (id: number) => {
-    await fetch(`${getBaseUrl()}/inspections/${id}`, { method: 'DELETE' });
-    fetchData();
+    try {
+      const response = await fetch(`${getBaseUrl()}/inspections/${id}`, {
+        method: 'DELETE',
+      });
+      if (!response.ok) {
+        throw new Error('Failed to delete inspection');
+      }
+      await fetchData();
+    } catch (error) {
+      console.error('Error deleting inspection:', error);
+      alert('Ошибка при удалении осмотра');
+    }
   };
 
   const handleEdit = (inspection: Inspection) => {
@@ -84,7 +125,9 @@ export function InspectionsSection() {
       const hive = hives.find(h => h.id === inspection.hiveId);
       const matchSearch = (hive?.number || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
         (inspection.notes || '').toLowerCase().includes(searchQuery.toLowerCase());
-      const matchHiveType = hiveTypeFilter ? hive?.type === hiveTypeFilter : true;
+      const matchHiveType = hiveTypeFilter
+        ? hives.find(h => h.id === inspection.hiveId)?.type === hiveTypeFilter
+        : true;
       const matchBehavior = behaviorFilter ? inspection.behavior === behaviorFilter : true;
       return matchSearch && matchHiveType && matchBehavior;
     })

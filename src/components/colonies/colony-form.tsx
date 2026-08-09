@@ -23,6 +23,9 @@ export function ColonyForm({ onSubmit, onCancel, hives, initialData }: ColonyFor
   const [strength, setStrength] = useState<Colony['strength']>(initialData?.strength || 'средняя');
   const [isActive, setIsActive] = useState(initialData?.isActive ?? true);
   const [hiveId, setHiveId] = useState(initialData?.hiveId || (hives.length > 0 ? hives[0].id : 0));
+  const [queenBirthDate, setQueenBirthDate] = useState(
+    initialData?.queenBirthDate ? new Date(initialData.queenBirthDate).toISOString().split('T')[0] : ''
+  );
 
   useEffect(() => {
     if (initialData) {
@@ -31,6 +34,7 @@ export function ColonyForm({ onSubmit, onCancel, hives, initialData }: ColonyFor
       setStrength(initialData.strength);
       setIsActive(initialData.isActive);
       setHiveId(initialData.hiveId);
+      setQueenBirthDate(initialData.queenBirthDate ? new Date(initialData.queenBirthDate).toISOString().split('T')[0] : '');
     }
   }, [initialData]);
 
@@ -42,6 +46,7 @@ export function ColonyForm({ onSubmit, onCancel, hives, initialData }: ColonyFor
       strength,
       isActive,
       hiveId,
+      queenBirthDate: queenBirthDate ? new Date(queenBirthDate) : null,
     };
     onSubmit(data);
   };
@@ -113,6 +118,17 @@ export function ColonyForm({ onSubmit, onCancel, hives, initialData }: ColonyFor
                 onChange={(e) => setFormedAt(e.target.value)}
               />
             </div>
+          </div>
+
+          {/* НОВОЕ ПОЛЕ */}
+          <div>
+            <Label htmlFor="queenBirthDate">Дата рождения матки</Label>
+            <Input
+              id="queenBirthDate"
+              type="date"
+              value={queenBirthDate}
+              onChange={(e) => setQueenBirthDate(e.target.value)}
+            />
           </div>
 
           <div className="flex items-center gap-2">
