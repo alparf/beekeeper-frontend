@@ -91,11 +91,9 @@ export function HiveList({ hives, apiaries, onEdit, onDelete }: HiveListProps) {
 
   return (
     <>
-      {/* Изменена сетка: 4 колонки на больших экранах */}
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-5">
         {hives.map((hive) => (
           <Card key={hive.id}>
-            {/* Уменьшен отступ внутри карточки с p-4 на p-3 */}
             <CardContent className="p-3">
               <div className="flex justify-between items-start">
                 <div className="flex-1">
@@ -107,7 +105,8 @@ export function HiveList({ hives, apiaries, onEdit, onDelete }: HiveListProps) {
                       height={20}
                       className="h-5 w-5"
                       style={{
-                        filter: 'brightness(0) saturate(100%) invert(45%) sepia(80%) saturate(2000%) hue-rotate(130deg) brightness(95%) contrast(95%)'
+                        // 🔵 СИНИЙ ФИЛЬТР
+                        filter: 'brightness(0) saturate(100%) invert(40%) sepia(100%) saturate(2000%) hue-rotate(200deg) brightness(90%) contrast(90%)'
                       }}
                     />
                     {hive.number}

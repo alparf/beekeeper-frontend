@@ -10,7 +10,7 @@ import { ColoniesSection } from '@/components/sections/colonies-section';
 import { InspectionsSection } from '@/components/sections/inspections-section';
 import { HarvestsSection } from '@/components/sections/harvests-section';
 import { TreatmentsSection } from '@/components/sections/treatments-section';
-import { DashboardSection } from '@/components/sections/dashboard-section';
+import { DashboardSection } from '@/components/dashboard/dashboard-section';
 
 export default function Home() {
   const [activeTab, setActiveTab] = useState('dashboard');
