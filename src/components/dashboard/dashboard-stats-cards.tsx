@@ -73,16 +73,16 @@ export function DashboardStatsCards({
               <div className="text-2xl font-bold">{totalColonies}</div>
               <div className="text-xs text-gray-400">активных: {activeColonies}</div>
             </div>
-            <Image
-              src="/bee.svg"
-              alt="Семьи"
-              width={32}
-              height={32}
-              className="h-8 w-8 opacity-70"
-              style={{
-                filter: 'brightness(0) saturate(100%) invert(35%) sepia(60%) saturate(500%) hue-rotate(20deg) brightness(85%) contrast(90%)',
-              }}
-            />
+              <Image
+                src="/bee.svg"
+                alt="Семьи"
+                width={32}
+                height={32}
+                className="h-8 w-8 opacity-70"
+                style={{
+                  filter: 'brightness(0) saturate(100%) invert(80%) sepia(80%) saturate(1000%) hue-rotate(10deg) brightness(100%) contrast(100%)',
+                }}
+              />
           </div>
         </CardContent>
       </Card>
@@ -96,15 +96,15 @@ export function DashboardStatsCards({
               <div className="text-2xl font-bold">{totalInspections}</div>
               <div className="text-xs text-gray-400">за 30 дней: {inspectionsLast30Days}</div>
             </div>
-            <Image
-              src="/inspection.svg"
-              alt="Осмотры"
-              width={32}
-              height={32}
-              className="h-8 w-8 opacity-70"
-              style={{
-                filter: 'brightness(0) saturate(100%) invert(40%) sepia(90%) saturate(2500%) hue-rotate(10deg) brightness(85%) contrast(95%)',
-              }}
+              <Image
+                src="/inspection.svg"
+                alt="Осмотры"
+                width={32}
+                height={32}
+                className="h-8 w-8 opacity-70"
+                style={{
+                  filter: 'brightness(0) saturate(100%) invert(20%) sepia(100%) saturate(2000%) hue-rotate(270deg) brightness(70%) contrast(100%)',
+                }}
             />
           </div>
         </CardContent>

@@ -38,7 +38,7 @@ export function InspectionCard({ inspection, hiveNumber, onEdit, onDelete }: Ins
                 height={20}
                 className="h-5 w-5"
                 style={{
-                  filter: 'brightness(0) saturate(100%) invert(40%) sepia(90%) saturate(2500%) hue-rotate(10deg) brightness(85%) contrast(95%)'
+                  filter: 'brightness(0) saturate(100%) invert(20%) sepia(100%) saturate(2000%) hue-rotate(270deg) brightness(70%) contrast(100%)',
                 }}
               />
               {formatDate(inspection.date)}

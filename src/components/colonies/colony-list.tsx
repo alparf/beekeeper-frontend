@@ -104,7 +104,7 @@ export function ColonyList({ colonies, hives, onEdit, onDelete }: ColonyListProp
                         height={20}
                         className="h-5 w-5"
                         style={{
-                          filter: 'brightness(0) saturate(100%) invert(35%) sepia(60%) saturate(500%) hue-rotate(20deg) brightness(85%) contrast(90%)'
+                          filter: 'brightness(0) saturate(100%) invert(80%) sepia(80%) saturate(1000%) hue-rotate(10deg) brightness(100%) contrast(100%)',
                         }}
                       />
                       {getHiveNumber(colony.hiveId)}

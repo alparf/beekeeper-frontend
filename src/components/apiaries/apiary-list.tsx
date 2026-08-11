@@ -15,7 +15,7 @@ export function ApiaryList({ apiaries, onDelete, onEdit }: ApiaryListProps) {
   if (apiaries.length === 0) {
     return (
       <div className="text-center py-12 text-gray-500 border-2 border-dashed rounded-lg">
-        <MapPin className="h-12 w-12 mx-auto mb-3 opacity-50" />
+        <MapPin className="h-12 w-12 mx-auto mb-3 text-red-500 opacity-50" />
         <p>Нет пасек</p>
         <p className="text-sm mt-1">Добавьте первую пасеку</p>
       </div>
@@ -32,7 +32,7 @@ export function ApiaryList({ apiaries, onDelete, onEdit }: ApiaryListProps) {
                 <h3 className="font-semibold text-lg">{apiary.name}</h3>
                 {apiary.location && (
                   <p className="text-sm text-gray-500 flex items-center gap-1">
-                    <MapPin className="h-3.5 w-3.5" />
+                    <MapPin className="h-3.5 w-3.5 text-red-500" />
                     {apiary.location}
                   </p>
                 )}
