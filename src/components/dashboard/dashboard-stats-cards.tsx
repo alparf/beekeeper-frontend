@@ -80,7 +80,7 @@ export function DashboardStatsCards({
                 height={32}
                 className="h-8 w-8 opacity-70"
                 style={{
-                  filter: 'brightness(0) saturate(100%) invert(80%) sepia(80%) saturate(1000%) hue-rotate(10deg) brightness(100%) contrast(100%)',
+                  filter: 'brightness(0) saturate(100%) invert(50%) sepia(80%) saturate(1800%) hue-rotate(5deg) brightness(90%) contrast(95%)',
                 }}
               />
           </div>
@@ -126,7 +126,7 @@ export function DashboardStatsCards({
               height={32}
               className="h-8 w-8 opacity-70"
               style={{
-                filter: 'brightness(0) saturate(100%) invert(50%) sepia(80%) saturate(1800%) hue-rotate(5deg) brightness(90%) contrast(95%)',
+                filter: 'brightness(0) saturate(100%) invert(60%) sepia(95%) saturate(2500%) hue-rotate(20deg) brightness(95%) contrast(95%)',
               }}
             />
           </div>
