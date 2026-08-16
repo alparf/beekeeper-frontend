@@ -103,7 +103,7 @@ export function DashboardStatsCards({
                 height={32}
                 className="h-8 w-8 opacity-70"
                 style={{
-                  filter: 'brightness(0) saturate(100%) invert(20%) sepia(100%) saturate(2000%) hue-rotate(270deg) brightness(70%) contrast(100%)',
+                  filter: 'brightness(0) saturate(100%) invert(35%) sepia(80%) saturate(1800%) hue-rotate(195deg) brightness(85%) contrast(95%)',
                 }}
             />
           </div>
