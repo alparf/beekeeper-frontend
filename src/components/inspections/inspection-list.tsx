@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import Image from 'next/image';
 import { Inspection, Hive } from '@/types';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
@@ -21,7 +21,16 @@ export function InspectionList({ inspections, hives, onEdit, onDelete }: Inspect
     return hive?.number || 'Неизвестный улей';
   };
 
-  if (inspections.length === 0) {
+  // Сортируем осмотры: сначала новые, потом старые
+  const sortedInspections = useMemo(() => {
+    return [...inspections].sort((a, b) => {
+      const dateA = new Date(a.date).getTime();
+      const dateB = new Date(b.date).getTime();
+      return dateB - dateA; // по убыванию (новые → старые)
+    });
+  }, [inspections]);
+
+  if (sortedInspections.length === 0) {
     return (
       <div className="text-center py-12 text-gray-500 border-2 border-dashed rounded-lg">
         <Image
@@ -31,7 +40,7 @@ export function InspectionList({ inspections, hives, onEdit, onDelete }: Inspect
           height={48}
           className="mx-auto mb-3 opacity-50"
           style={{
-            filter: 'invert(40%) sepia(0%) saturate(0%) brightness(90%) contrast(90%)'
+            filter: 'brightness(0) saturate(100%) invert(30%) sepia(100%) saturate(2000%) hue-rotate(270deg) brightness(80%) contrast(95%)', // 👈 темно-фиолетовый
           }}
         />
         <p>Нет осмотров</p>
@@ -43,7 +52,7 @@ export function InspectionList({ inspections, hives, onEdit, onDelete }: Inspect
   return (
     <>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-        {inspections.map((inspection) => (
+        {sortedInspections.map((inspection) => (
           <InspectionCard
             key={inspection.id}
             inspection={inspection}
