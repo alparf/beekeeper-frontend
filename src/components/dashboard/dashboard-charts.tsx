@@ -12,6 +12,7 @@ import {
   PieChart,
   Pie,
   Cell,
+  Legend,
 } from 'recharts';
 
 interface DashboardChartsProps {
@@ -26,20 +27,103 @@ interface DashboardChartsProps {
   weakColonies: number;
 }
 
-const COLORS = {
+// === Единая палитра ===
+const STRENGTH_COLORS: Record<string, string> = {
   'сильная': '#22c55e',
   'средняя': '#eab308',
   'слабая': '#f97316',
   'без матки': '#ef4444',
 };
 
-const BREED_COLORS = {
+const BREED_COLORS: Record<string, string> = {
   'карпатка': '#8b5cf6',
   'среднерусская': '#3b82f6',
   'итальянская': '#f59e0b',
   'бакфаст': '#06b6d4',
   'другая': '#6b7280',
 };
+
+// === Единые стили осей/сетки ===
+const axisTick = { fontSize: 12, fill: '#6b7280' };
+const axisCommon = {
+  tick: axisTick,
+  axisLine: false,
+  tickLine: false,
+} as const;
+
+const gridCommon = {
+  strokeDasharray: '3 3',
+  stroke: '#e5e7eb',
+  vertical: false,
+} as const;
+
+// === Единый тултип ===
+function ChartTooltip({ active, payload, label, unit }: any) {
+  if (!active || !payload?.length) return null;
+  return (
+    <div className="rounded-lg border border-gray-200 bg-white px-3 py-2 shadow-md text-sm">
+      {label && <div className="mb-1 font-medium text-gray-700">{label}</div>}
+      {payload.map((p: any, i: number) => (
+        <div key={i} className="flex items-center gap-2">
+          <span
+            className="h-2 w-2 rounded-full"
+            style={{ backgroundColor: p.color || p.fill || p.payload?.fill || '#6b7280' }}
+          />
+          <span className="text-gray-600">{p.name}:</span>
+          <span className="font-semibold text-gray-800">
+            {typeof p.value === 'number' ? p.value.toFixed(p.value % 1 === 0 ? 0 : 1) : p.value}
+            {unit || ''}
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// === Заглушка для пустых графиков ===
+function EmptyChart({ text }: { text: string }) {
+  return (
+    <div className="flex h-[250px] items-center justify-center text-sm text-gray-400">
+      {text}
+    </div>
+  );
+}
+
+// === Строка сводки с прогресс-баром ===
+function SummaryRow({
+  label,
+  value,
+  total,
+  color,
+  textColor,
+}: {
+  label: string;
+  value: number;
+  total: number;
+  color: string;
+  textColor: string;
+}) {
+  const percent = total > 0 ? Math.round((value / total) * 100) : 0;
+  return (
+    <div>
+      <div className="mb-1 flex items-center justify-between text-sm">
+        <span className="text-gray-600">{label}</span>
+        <span className={`font-semibold ${textColor}`}>
+          {value}
+          {total > 0 && (
+            <span className="ml-1 text-xs font-normal text-gray-400">({percent}%)</span>
+          )}
+        </span>
+      </div>
+      <div className="h-1.5 w-full overflow-hidden rounded-full bg-gray-100">
+        <div
+          className={`h-full rounded-full ${color}`}
+          style={{ width: `${percent}%` }}
+        />
+      </div>
+    </div>
+  );
+}
 
 export function DashboardCharts({
   harvestData,
@@ -52,41 +136,46 @@ export function DashboardCharts({
   coloniesWithoutQueen,
   weakColonies,
 }: DashboardChartsProps) {
+  const hasHarvest = harvestData.some((d) => d.amount > 0);
+  const hasStrength = strengthData.some((d) => d.value > 0);
+  const hasBreed = breedData.some((d) => d.value > 0);
+
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-      {/* Медосбор по типам */}
+      {/* === Медосбор по типам === */}
       <Card>
-        <CardHeader>
+        <CardHeader className="pb-2">
           <CardTitle className="text-lg">Медосбор по типам</CardTitle>
           <p className="text-sm text-gray-500">{selectedYearLabel}</p>
         </CardHeader>
         <CardContent>
-          {harvestData.length > 0 ? (
+          {hasHarvest ? (
             <ResponsiveContainer width="100%" height={250}>
-              <BarChart data={harvestData}>
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="type" />
-                <YAxis />
-                <Tooltip />
-                <Bar dataKey="amount" fill="#f59e0b" />
+              <BarChart
+                data={harvestData}
+                margin={{ top: 8, right: 8, left: -16, bottom: 0 }}
+              >
+                <CartesianGrid {...gridCommon} />
+                <XAxis dataKey="type" {...axisCommon} />
+                <YAxis {...axisCommon} allowDecimals={false} />
+                <Tooltip content={<ChartTooltip unit=" кг" />} cursor={{ fill: '#f9fafb' }} />
+                <Bar dataKey="amount" fill="#f59e0b" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           ) : (
-            <div className="text-center text-gray-400 py-8">
-              Нет данных о медосборе за выбранный сезон
-            </div>
+            <EmptyChart text="Нет данных о медосборе за выбранный сезон" />
           )}
         </CardContent>
       </Card>
 
-      {/* Распределение семей по силе */}
+      {/* === Распределение семей по силе === */}
       <Card>
-        <CardHeader>
+        <CardHeader className="pb-2">
           <CardTitle className="text-lg">Распределение семей по силе</CardTitle>
           <p className="text-sm text-gray-500">Всего: {totalColonies} семей</p>
         </CardHeader>
         <CardContent>
-          {strengthData.length > 0 ? (
+          {hasStrength ? (
             <ResponsiveContainer width="100%" height={250}>
               <PieChart>
                 <Pie
@@ -95,85 +184,110 @@ export function DashboardCharts({
                   nameKey="name"
                   cx="50%"
                   cy="50%"
+                  innerRadius={50}
                   outerRadius={80}
-                  label={({ name, percent }) => {
-                    if (percent === undefined) return name;
-                    return `${name} ${(percent * 100).toFixed(0)}%`;
-                  }}
+                  paddingAngle={2}
                 >
                   {strengthData.map((entry) => (
                     <Cell
                       key={`cell-${entry.name}`}
-                      fill={COLORS[entry.name as keyof typeof COLORS] || '#6b7280'}
+                      fill={STRENGTH_COLORS[entry.name] || '#6b7280'}
                     />
                   ))}
                 </Pie>
-                <Tooltip />
+                <Tooltip content={<ChartTooltip unit=" семей" />} />
+                <Legend
+                  verticalAlign="bottom"
+                  iconType="circle"
+                  iconSize={8}
+                  formatter={(value) => (
+                    <span className="text-sm text-gray-600">{value}</span>
+                  )}
+                />
               </PieChart>
             </ResponsiveContainer>
           ) : (
-            <div className="text-center text-gray-400 py-8">Нет данных о семьях</div>
+            <EmptyChart text="Нет данных о семьях" />
           )}
         </CardContent>
       </Card>
 
-      {/* Породы семей */}
+      {/* === Породы семей === */}
       <Card>
-        <CardHeader>
+        <CardHeader className="pb-2">
           <CardTitle className="text-lg">Породы семей</CardTitle>
           <p className="text-sm text-gray-500">Всего: {totalColonies} семей</p>
         </CardHeader>
         <CardContent>
-          {breedData.length > 0 ? (
+          {hasBreed ? (
             <ResponsiveContainer width="100%" height={250}>
-              <BarChart data={breedData}>
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="name" />
-                <YAxis />
-                <Tooltip />
-                <Bar dataKey="value" fill="#8b5cf6">
+              <BarChart
+                data={breedData}
+                margin={{ top: 8, right: 8, left: -16, bottom: 0 }}
+              >
+                <CartesianGrid {...gridCommon} />
+                <XAxis dataKey="name" {...axisCommon} />
+                <YAxis {...axisCommon} allowDecimals={false} />
+                <Tooltip content={<ChartTooltip unit=" семей" />} cursor={{ fill: '#f9fafb' }} />
+                <Bar dataKey="value" radius={[4, 4, 0, 0]}>
                   {breedData.map((entry) => (
                     <Cell
                       key={`cell-${entry.name}`}
-                      fill={BREED_COLORS[entry.name as keyof typeof BREED_COLORS] || '#6b7280'}
+                      fill={BREED_COLORS[entry.name] || '#6b7280'}
                     />
                   ))}
                 </Bar>
               </BarChart>
             </ResponsiveContainer>
           ) : (
-            <div className="text-center text-gray-400 py-8">Нет данных о породах</div>
+            <EmptyChart text="Нет данных о породах" />
           )}
         </CardContent>
       </Card>
 
-      {/* Сводка по семьям */}
+      {/* === Сводка по семьям === */}
       <Card>
-        <CardHeader>
+        <CardHeader className="pb-2">
           <CardTitle className="text-lg">Сводка по семьям</CardTitle>
+          <p className="text-sm text-gray-500">Всего: {totalColonies} семей</p>
         </CardHeader>
         <CardContent>
-          <div className="space-y-2">
-            <div className="flex justify-between text-sm">
-              <span className="text-gray-600">Всего семей:</span>
-              <span className="font-semibold">{totalColonies}</span>
-            </div>
-            <div className="flex justify-between text-sm">
-              <span className="text-gray-600">Активных:</span>
-              <span className="font-semibold text-green-600">{activeColonies}</span>
-            </div>
-            <div className="flex justify-between text-sm">
-              <span className="text-gray-600">Неактивных:</span>
-              <span className="font-semibold text-red-600">{inactiveColonies}</span>
-            </div>
-            <div className="flex justify-between text-sm">
-              <span className="text-gray-600">Без матки:</span>
-              <span className="font-semibold text-red-600">{coloniesWithoutQueen}</span>
-            </div>
-            <div className="flex justify-between text-sm">
-              <span className="text-gray-600">Слабых:</span>
-              <span className="font-semibold text-orange-600">{weakColonies}</span>
-            </div>
+          <div className="space-y-3">
+            <SummaryRow
+              label="Всего семей"
+              value={totalColonies}
+              total={totalColonies}
+              color="bg-gray-400"
+              textColor="text-gray-800"
+            />
+            <SummaryRow
+              label="Активных"
+              value={activeColonies}
+              total={totalColonies}
+              color="bg-green-500"
+              textColor="text-green-600"
+            />
+            <SummaryRow
+              label="Неактивных"
+              value={inactiveColonies}
+              total={totalColonies}
+              color="bg-gray-500"
+              textColor="text-gray-500"
+            />
+            <SummaryRow
+              label="Без матки"
+              value={coloniesWithoutQueen}
+              total={totalColonies}
+              color="bg-red-500"
+              textColor="text-red-600"
+            />
+            <SummaryRow
+              label="Слабых"
+              value={weakColonies}
+              total={totalColonies}
+              color="bg-orange-500"
+              textColor="text-orange-600"
+            />
           </div>
         </CardContent>
       </Card>

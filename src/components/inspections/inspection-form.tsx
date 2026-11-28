@@ -54,10 +54,12 @@ export function InspectionForm({ onSubmit, onCancel, hives, initialData }: Inspe
     const data = {
       date: new Date(date),
       hiveId,
-      queenPresent: queenPresent || null,
-      broodPresent: broodPresent || null,
-      honey: honey || null,
-      pollen: pollen || null,
+      // Boolean-поля передаём как есть: false = «достоверно отсутствует»,
+      // иначе InspectionStatusIcons не сможет показать «отсутствует».
+      queenPresent,
+      broodPresent,
+      honey,
+      pollen,
       behavior: (behavior as BehaviorType) || null,
       pests: pests || null,
       diseases: diseases || null,

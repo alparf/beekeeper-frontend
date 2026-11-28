@@ -100,7 +100,7 @@ export function TreatmentsSection() {
       <div className="flex justify-between items-center">
         <h2 className="text-2xl font-bold">Обработки ({filtered.length})</h2>
         <Button onClick={() => setShowForm(true)}>
-          <Plus className="mr-2 h-4 w-4" /> Новая обработка
+          Новая обработка
         </Button>
       </div>
 

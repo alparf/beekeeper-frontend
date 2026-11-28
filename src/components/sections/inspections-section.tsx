@@ -140,7 +140,7 @@ export function InspectionsSection() {
       <div className="flex justify-between items-center">
         <h2 className="text-2xl font-bold">Осмотры ({filtered.length})</h2>
         <Button onClick={() => setShowForm(true)}>
-          <Plus className="mr-2 h-4 w-4" /> Новый осмотр
+          Новый осмотр
         </Button>
       </div>
 

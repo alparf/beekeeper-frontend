@@ -7,9 +7,18 @@ import { YearSelect } from './year-select';
 import { DashboardStatsCards } from './dashboard-stats-cards';
 import { DashboardWarnings } from './dashboard-warnings';
 import { DashboardCharts } from './dashboard-charts';
+import { DashboardSummaryTable } from './dashboard-summary-table';
 
 export function DashboardSection() {
-  const { apiaries, hives, colonies, inspections, harvests, loading } = useBeeData();
+  const {
+    apiaries,
+    hives,
+    colonies,
+    inspections,
+    harvests,
+    treatments,
+    loading,
+  } = useBeeData();
   const [selectedYear, setSelectedYear] = useState<string>('');
 
   const stats = useMemo(() => {
@@ -29,19 +38,13 @@ export function DashboardSection() {
       acc[c.strength] = (acc[c.strength] || 0) + 1;
       return acc;
     }, {} as Record<string, number>);
-    const strengthData = Object.entries(strengthCount).map(([name, value]) => ({
-      name,
-      value,
-    }));
+    const strengthData = Object.entries(strengthCount).map(([name, value]) => ({ name, value }));
 
     const breedCount = colonies.reduce((acc, c) => {
       acc[c.breed] = (acc[c.breed] || 0) + 1;
       return acc;
     }, {} as Record<string, number>);
-    const breedData = Object.entries(breedCount).map(([name, value]) => ({
-      name,
-      value,
-    }));
+    const breedData = Object.entries(breedCount).map(([name, value]) => ({ name, value }));
 
     const totalInspections = inspections.length;
     const inspectionsLast30Days = inspections.filter(i => {
@@ -142,6 +145,16 @@ export function DashboardSection() {
         inactiveColonies={stats.inactiveColonies}
         coloniesWithoutQueen={stats.coloniesWithoutQueen}
         weakColonies={stats.weakColonies}
+      />
+
+      <DashboardSummaryTable
+        apiaries={apiaries}
+        hives={hives}
+        colonies={colonies}
+        inspections={inspections}
+        harvests={harvests}
+        treatments={treatments}
+        selectedYear={selectedYear}
       />
     </div>
   );
