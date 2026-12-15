@@ -63,7 +63,7 @@ export interface Harvest {
   hiveId: number;
   hive?: Hive;
   amount: number;
-  type: 'цветочный' | 'липовый' | 'гречишный' | 'подсолнечниковый' | 'разнотравье' | 'другой';
+  type: 'майский' | 'летний' | 'поздний';
   quality?: string | null;
   notes?: string | null;
   createdAt: Date;
@@ -79,6 +79,18 @@ export interface Treatment {
   product: string;
   dosage?: string | null;
   effective: boolean;
+  notes?: string | null;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface Sale {
+  id: number;
+  date: Date | string;
+  honeyType: 'майский' | 'летний' | 'поздний';
+  amountKg: number;
+  pricePerKg: number;
+  buyer?: string | null;
   notes?: string | null;
   createdAt: Date;
   updatedAt: Date;

@@ -22,7 +22,7 @@ export function HarvestForm({ onSubmit, onCancel, hives, initialData }: HarvestF
   );
   const [hiveId, setHiveId] = useState(initialData?.hiveId || (hives.length > 0 ? hives[0].id : 0));
   const [amount, setAmount] = useState(initialData?.amount?.toString() || '');
-  const [type, setType] = useState<Harvest['type']>(initialData?.type || 'цветочный');
+  const [type, setType] = useState<Harvest['type']>(initialData?.type || 'майский');
   const [quality, setQuality] = useState(initialData?.quality || '');
   const [notes, setNotes] = useState(initialData?.notes || '');
 
@@ -110,12 +110,9 @@ export function HarvestForm({ onSubmit, onCancel, hives, initialData }: HarvestF
                 className="w-full h-10 rounded-md border border-gray-300 bg-white px-3 py-2 text-sm"
                 required
               >
-                <option value="цветочный">Цветочный</option>
-                <option value="липовый">Липовый</option>
-                <option value="гречишный">Гречишный</option>
-                <option value="подсолнечниковый">Подсолнечниковый</option>
-                <option value="разнотравье">Разнотравье</option>
-                <option value="другой">Другой</option>
+                <option value="майский">Майский (весенний)</option>
+                <option value="летний">Летний</option>
+                <option value="поздний">Поздний (осенний)</option>
               </select>
             </div>
           </div>

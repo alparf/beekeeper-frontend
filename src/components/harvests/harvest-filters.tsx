@@ -14,12 +14,9 @@ interface HarvestFiltersProps {
 
 const typeOptions = [
   { value: '', label: 'Все типы' },
-  { value: 'цветочный', label: 'Цветочный' },
-  { value: 'липовый', label: 'Липовый' },
-  { value: 'гречишный', label: 'Гречишный' },
-  { value: 'подсолнечниковый', label: 'Подсолнечниковый' },
-  { value: 'разнотравье', label: 'Разнотравье' },
-  { value: 'другой', label: 'Другой' },
+  { value: 'майский', label: 'Майский (весенний)' },
+  { value: 'летний', label: 'Летний' },
+  { value: 'поздний', label: 'Поздний (осенний)' },
 ];
 
 export function HarvestFilters({
@@ -30,7 +27,6 @@ export function HarvestFilters({
   typeFilter,
   onTypeFilterChange,
 }: HarvestFiltersProps) {
-  // Генерируем список годов от текущего на 10 лет назад
   const currentYear = new Date().getFullYear();
   const years = Array.from({ length: 11 }, (_, i) => currentYear - i);
 

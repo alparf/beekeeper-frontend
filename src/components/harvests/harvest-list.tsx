@@ -16,21 +16,15 @@ interface HarvestListProps {
 }
 
 const typeLabels: Record<string, string> = {
-  'цветочный': 'Цветочный',
-  'липовый': 'Липовый',
-  'гречишный': 'Гречишный',
-  'подсолнечниковый': 'Подсолнечниковый',
-  'разнотравье': 'Разнотравье',
-  'другой': 'Другой',
+  'майский': 'Майский (весенний)',
+  'летний': 'Летний',
+  'поздний': 'Поздний (осенний)',
 };
 
 const typeColors: Record<string, string> = {
-  'цветочный': 'text-pink-600',
-  'липовый': 'text-amber-600',
-  'гречишный': 'text-amber-800',
-  'подсолнечниковый': 'text-yellow-600',
-  'разнотравье': 'text-green-600',
-  'другой': 'text-gray-500',
+  'майский': 'text-yellow-500',
+  'летний': 'text-amber-600',
+  'поздний': 'text-amber-900',
 };
 
 export function HarvestList({ harvests, hives, onEdit, onDelete }: HarvestListProps) {

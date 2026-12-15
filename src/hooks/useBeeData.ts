@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useApi } from './useApi';
-import { Apiary, Hive, Colony, Inspection, Harvest, Treatment } from '@/types';
+import { Apiary, Hive, Colony, Inspection, Harvest, Treatment, Sale } from '@/types';
 
 export function useBeeData() {
   const [apiaries, setApiaries] = useState<Apiary[]>([]);
@@ -9,6 +9,7 @@ export function useBeeData() {
   const [inspections, setInspections] = useState<Inspection[]>([]);
   const [harvests, setHarvests] = useState<Harvest[]>([]);
   const [treatments, setTreatments] = useState<Treatment[]>([]);
+  const [sales, setSales] = useState<Sale[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const { getBaseUrl } = useApi();
@@ -17,21 +18,31 @@ export function useBeeData() {
     try {
       setLoading(true);
       const baseUrl = getBaseUrl();
-      const [aRes, hRes, cRes, iRes, harRes, tRes] = await Promise.all([
+      const [aRes, hRes, cRes, iRes, harRes, tRes, sRes] = await Promise.all([
         fetch(`${baseUrl}/apiaries`),
         fetch(`${baseUrl}/hives`),
         fetch(`${baseUrl}/colonies`),
         fetch(`${baseUrl}/inspections`),
         fetch(`${baseUrl}/harvests`),
         fetch(`${baseUrl}/treatments`),
+        fetch(`${baseUrl}/sales`),
       ]);
-      const [apiariesData, hivesData, coloniesData, inspectionsData, harvestsData, treatmentsData] = await Promise.all([
+      const [
+        apiariesData,
+        hivesData,
+        coloniesData,
+        inspectionsData,
+        harvestsData,
+        treatmentsData,
+        salesData,
+      ] = await Promise.all([
         aRes.json(),
         hRes.json(),
         cRes.json(),
         iRes.json(),
         harRes.json(),
         tRes.json(),
+        sRes.json(),
       ]);
       setApiaries(apiariesData);
       setHives(hivesData);
@@ -39,6 +50,7 @@ export function useBeeData() {
       setInspections(inspectionsData);
       setHarvests(harvestsData);
       setTreatments(treatmentsData);
+      setSales(salesData);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Ошибка загрузки данных');
     } finally {
@@ -50,5 +62,16 @@ export function useBeeData() {
     fetchAll();
   }, []);
 
-  return { apiaries, hives, colonies, inspections, harvests, treatments, loading, error, refetch: fetchAll };
+  return {
+    apiaries,
+    hives,
+    colonies,
+    inspections,
+    harvests,
+    treatments,
+    sales,
+    loading,
+    error,
+    refetch: fetchAll,
+  };
 }

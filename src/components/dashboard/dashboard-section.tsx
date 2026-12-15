@@ -17,14 +17,19 @@ export function DashboardSection() {
     inspections,
     harvests,
     treatments,
+    sales,
     loading,
   } = useBeeData();
-  const [selectedYear, setSelectedYear] = useState<string>('');
+  const [selectedYear, setSelectedYear] = useState<string>(String(new Date().getFullYear()));
 
   const stats = useMemo(() => {
     const filteredHarvests = selectedYear
       ? harvests.filter(h => new Date(h.date).getFullYear() === parseInt(selectedYear))
       : harvests;
+
+    const filteredSales = selectedYear
+      ? sales.filter(s => new Date(s.date).getFullYear() === parseInt(selectedYear))
+      : sales;
 
     const totalApiaries = apiaries.length;
     const totalHives = hives.length;
@@ -58,6 +63,11 @@ export function DashboardSection() {
       return acc;
     }, {} as Record<string, number>);
     const harvestData = Object.entries(harvestByType).map(([type, amount]) => ({ type, amount }));
+
+    // === Продажи за сезон ===
+    const totalSold = filteredSales.reduce((sum, s) => sum + s.amountKg, 0);
+    const totalRevenue = filteredSales.reduce((sum, s) => sum + s.amountKg * s.pricePerKg, 0);
+    const remainingHoney = totalHarvest - totalSold;
 
     const warnings = [];
     if (coloniesWithoutQueen > 0) {
@@ -93,10 +103,13 @@ export function DashboardSection() {
       inspectionsLast30Days,
       totalHarvest,
       harvestData,
+      totalSold,
+      totalRevenue,
+      remainingHoney,
       warnings,
       selectedYearLabel: selectedYear || 'все сезоны',
     };
-  }, [apiaries, hives, colonies, inspections, harvests, selectedYear]);
+  }, [apiaries, hives, colonies, inspections, harvests, sales, selectedYear]);
 
   if (loading) {
     return (
@@ -131,6 +144,9 @@ export function DashboardSection() {
         inspectionsLast30Days={stats.inspectionsLast30Days}
         totalHarvest={stats.totalHarvest}
         selectedYearLabel={stats.selectedYearLabel}
+        totalSold={stats.totalSold}
+        totalRevenue={stats.totalRevenue}
+        remainingHoney={stats.remainingHoney}
       />
 
       <DashboardWarnings warnings={stats.warnings} />

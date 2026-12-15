@@ -3,13 +3,14 @@
 import { useState } from 'react';
 import Image from 'next/image';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
-import { MapPin, LayoutDashboard } from 'lucide-react';
+import { MapPin, LayoutDashboard, DollarSign } from 'lucide-react';
 import { ApiariesSection } from '@/components/sections/apiaries-section';
 import { HivesSection } from '@/components/sections/hives-section';
 import { ColoniesSection } from '@/components/sections/colonies-section';
 import { InspectionsSection } from '@/components/sections/inspections-section';
 import { HarvestsSection } from '@/components/sections/harvests-section';
 import { TreatmentsSection } from '@/components/sections/treatments-section';
+import { SalesSection } from '@/components/sections/sales-section';
 import { DashboardSection } from '@/components/dashboard/dashboard-section';
 
 export default function Home() {
@@ -103,6 +104,9 @@ export default function Home() {
             />
             Обработки
           </TabsTrigger>
+          <TabsTrigger value="sales" className="gap-2">
+            <DollarSign className="h-4 w-4" /> Продажи
+          </TabsTrigger>
         </TabsList>
         
         <TabsContent value="dashboard">
@@ -125,6 +129,9 @@ export default function Home() {
         </TabsContent>
         <TabsContent value="treatments">
           <TreatmentsSection />
+        </TabsContent>
+        <TabsContent value="sales">
+          <SalesSection />
         </TabsContent>
       </Tabs>
     </div>
